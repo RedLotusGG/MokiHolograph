@@ -1,0 +1,228 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-header}
+    [2026/12/29 v0.2 MokiHolograph header and footer setup]
+
+% Preserve the original plain page style
+\let\MokiOriginalPlainPageStyle\ps@plain
+
+% ==================================================
+% Classic footer configuration
+% ==================================================
+
+\newcommand{\MokiClassicApplyFooter}[1]{%
+    \MokiStringCase \MokiFooterStyle
+    {
+        {auto}
+        {}
+        {center}
+        {
+            #1%
+            \def\@oddfoot{\hfil\thepage\hfil}
+            \let\@evenfoot\@oddfoot
+        }
+        {outer}
+        {
+            #1%
+            \def\@oddfoot{\hfil\thepage}
+            \if@twoside
+                \def\@evenfoot{\thepage\hfil}
+            \else
+                \let\@evenfoot\@oddfoot
+            \fi
+        }
+        {inner}
+        {
+            #1%
+            \def\@oddfoot{\thepage\hfil}
+            \if@twoside
+                \def\@evenfoot{\hfil\thepage}
+            \else
+                \let\@evenfoot\@oddfoot
+            \fi
+        }
+        {none}
+        {
+            \let\@oddfoot\@empty
+            \let\@evenfoot\@empty
+        }
+    }
+    {}
+}
+
+% Remove header page numbers when relocated to footer
+\newcommand{\MokiClassicHeaderNoPage}{%
+    \if@twoside
+        \def\@evenhead{\hfil\slshape\leftmark}
+    \fi
+    \def\@oddhead{{\slshape\rightmark}\hfil}
+}
+
+% ==================================================
+% Fancy footer configuration
+% ==================================================
+
+\newcommand{\MokiFancyPageNumber}{%
+    \small\sffamily\bfseries
+    \color{mokiaccent}\thepage
+}
+
+\newcommand{\MokiFancyCenterFooter}{%
+    \fancyfoot[C]{\MokiFancyPageNumber}
+}
+
+\newcommand{\MokiFancyOuterFooter}{%
+    \if@twoside
+        \fancyfoot[LE,RO]{\MokiFancyPageNumber}
+    \else
+        \fancyfoot[R]{\MokiFancyPageNumber}
+    \fi
+}
+
+\newcommand{\MokiFancyInnerFooter}{%
+    \if@twoside
+        \fancyfoot[RE,LO]{\MokiFancyPageNumber}
+    \else
+        \fancyfoot[L]{\MokiFancyPageNumber}
+    \fi
+}
+
+\newcommand{\MokiFancyApplyFooter}[1]{%
+    \MokiStringCase \MokiFooterStyle
+    {
+        {auto}{#1}
+        {center}{\MokiFancyCenterFooter}
+        {outer}{\MokiFancyOuterFooter}
+        {inner}{\MokiFancyInnerFooter}
+        {none}{}
+    }
+    {}
+}
+
+% ==================================================
+% Header styles
+% ==================================================
+
+\MokiStringCase \MokiHeaderStyle
+{
+    % --------------------------------------------------
+    % Classic style
+    % --------------------------------------------------
+    {classic}
+    {
+        \def\ps@moki{%
+            \ps@headings
+            \MokiClassicApplyFooter
+                {\MokiClassicHeaderNoPage}%
+        }
+        \def\ps@mokiplain{%
+            \MokiOriginalPlainPageStyle
+            \MokiClassicApplyFooter{}%
+        }
+    }
+    % --------------------------------------------------
+    % Fancy style
+    % --------------------------------------------------
+    {fancy}
+    {
+        \RequirePackage{fancyhdr}
+
+        \geometry{
+            headheight=18pt,
+            headsep=12pt,
+            footskip=28pt
+        }
+
+        \fancypagestyle{moki}{%
+            \fancyhf{}
+
+            \if@twoside
+
+                \fancyhead[LE]{%
+                    \small\sffamily\color{mokidark}
+                    \nouppercase{\leftmark}%
+                }
+
+            \else
+
+                \fancyhead[L]{%
+                    \small\sffamily\color{mokidark}
+                    \nouppercase{\leftmark}%
+                }
+
+            \fi
+
+            % Default: outer page numbers
+            \MokiFancyApplyFooter{\MokiFancyOuterFooter}
+
+            \renewcommand{\headrulewidth}{0.6pt}
+            \renewcommand{\footrulewidth}{0pt}
+
+            \renewcommand{\headrule}{%
+                {\color{mokiline}
+                \hrule width\headwidth
+                       height\headrulewidth}%
+                \vskip-\headrulewidth
+            }
+        }
+
+        \fancypagestyle{mokiplain}{%
+            \fancyhf{}
+
+            % Default: centered page numbers
+            \MokiFancyApplyFooter{\MokiFancyCenterFooter}
+
+            \renewcommand{\headrulewidth}{0pt}
+            \renewcommand{\footrulewidth}{0pt}
+        }
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown header style}
+        {Please use classic or fancy.}
+}
+
+% ==================================================
+% Chapter opening page style
+% ==================================================
+
+\MokiStringCase \MokiChapterPageStyle
+{
+    {plain}
+    {
+        \def\ps@plain{\ps@mokiplain}
+    }
+    {normal}
+    {
+        \def\ps@plain{\ps@moki}
+    }
+    {empty}
+    {
+        \def\ps@plain{\ps@empty}
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown chapter page style}
+        {Please use plain, normal or empty.}
+}
+
+% Activate the normal page style
+\pagestyle{moki}
+
+\endinput

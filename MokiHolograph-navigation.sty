@@ -1,0 +1,115 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-navigation}
+    [2026/12/24 v0.1 MokiHolograph tocloft, hyperref and tables of content setup]
+
+% ==================================================
+% Table of contents configuration
+% ==================================================
+
+\MokiStringCase \MokiTOCStyle
+{
+    {classic}
+    {
+        % keep the standard table of contents
+    }
+    {modern}
+    {
+        \RequirePackage[titles]{tocloft}
+
+        % Chapter entries
+        \renewcommand{\cftchapfont}{%
+            \large\sffamily\bfseries\color{mokidark}%
+        }
+
+        \renewcommand{\cftchappagefont}{%
+            \sffamily\bfseries\color{mokiaccent}%
+        }
+
+        \setlength{\cftbeforechapskip}{1.2em}
+
+        % Section entries
+        \renewcommand{\cftsecfont}{%
+            \normalfont\color{mokitext}%
+        }
+
+        \renewcommand{\cftsecpagefont}{%
+            \normalfont\color{mokitext}%
+        }
+
+        \setlength{\cftbeforesecskip}{0.3em}
+
+        % Number widths
+        \ifMokiChinese
+            \setlength{\cftchapnumwidth}{4em}
+        \else
+            \setlength{\cftchapnumwidth}{2.5em}
+        \fi
+
+        \setlength{\cftsecindent}{1.5em}
+        \setlength{\cftsecnumwidth}{3em}
+
+        \setlength{\cftsubsecindent}{3.5em}
+        \setlength{\cftsubsecnumwidth}{4em}
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown table of contents style}
+        {Please use classic or modern.}
+}
+
+% ==================================================
+% Hyperlink configuration
+% ==================================================
+
+\RequirePackage[pdfusetitle]{hyperref}
+
+\hypersetup{
+    bookmarksnumbered=true,
+    bookmarksopen=true,
+    linktoc=all
+}
+
+% Apply hyperlink style
+\newcommand{\MokiApplyLinkStyle}{%
+    \MokiStringCase \MokiLinkStyle
+    {
+        {colored}
+        {
+            \hypersetup{
+                colorlinks=true,
+                linkcolor=mokiaccent,
+                citecolor=mokidark,
+                urlcolor=mokiaccent
+            }
+        }
+        {hidden}
+        {
+            \hypersetup{hidelinks}
+        }
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Unknown hyperlink style}
+            {Please use colored or hidden.}
+    }
+}
+
+\MokiApplyLinkStyle
+
+\endinput

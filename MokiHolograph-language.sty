@@ -1,0 +1,145 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-language}
+    [2026/12/24 v0.1 MokiHolograph language setup]
+
+% ==================================================
+% Language Selection
+% ==================================================
+
+\newif\ifMokiChinese
+\MokiChinesefalse
+
+% ==================================================
+% Fatal Engine Error
+% ==================================================
+
+\ExplSyntaxOn
+
+\msg_new:nnnn { MokiHolograph } { unicode-engine-required }
+{
+    #1~mode~requires~XeLaTeX~or~LuaLaTeX.
+}
+{
+    Please~change~your~compiler.
+}
+
+\cs_new_protected:Npn \MokiFatalEngineError #1
+{
+    \msg_fatal:nnn
+        { MokiHolograph }
+        { unicode-engine-required }
+        {#1}
+}
+
+\ExplSyntaxOff
+
+% ==================================================
+% Shared Japanese Configuration
+% ==================================================
+
+\newcommand{\MokiSetupJapanese}{%
+    \MokiJapaneseMainFont[
+        BoldFont=HaranoAjiMincho-Bold.otf,
+        ItalicFont=HaranoAjiMincho-Regular.otf,
+        BoldItalicFont=HaranoAjiMincho-Bold.otf
+    ]{HaranoAjiMincho-Regular.otf}%
+    %
+    \MokiJapaneseSansFont[
+        BoldFont=HaranoAjiGothic-Bold.otf,
+        ItalicFont=HaranoAjiGothic-Regular.otf,
+        BoldItalicFont=HaranoAjiGothic-Bold.otf
+    ]{HaranoAjiGothic-Regular.otf}%
+    %
+    \MokiJapaneseMonoFont[
+        BoldFont=HaranoAjiGothic-Bold.otf,
+        ItalicFont=HaranoAjiGothic-Medium.otf,
+        BoldItalicFont=HaranoAjiGothic-Bold.otf
+    ]{HaranoAjiGothic-Medium.otf}%
+    %
+    \MokiStringCase \MokiChapterStyle
+    {
+        {classic}{}
+        {fancy}{\RequirePackage{ctexheading}}
+        {geometric}{\RequirePackage{ctexheading}}
+    }
+    {}%
+    %
+    \RequirePackage[japanese]{babel}%
+}
+
+\MokiStringCase \MokiLang
+{
+    % English
+    {en}
+    {
+        \RequirePackage[english]{babel}
+    }
+    % 中文
+    {cn}
+    {
+        \MokiChinesetrue
+        \ifPDFTeX
+            \MokiFatalEngineError{Chinese}
+        \else
+            \RequirePackage[
+                UTF8,
+                scheme=chinese,
+                fontset=fandol,
+                heading=true
+            ]{ctex}
+        \fi
+    }
+    % Français
+    {fr}
+    {
+        \RequirePackage[french]{babel}
+    }
+    % Deutsch
+    {de}
+    {
+        \RequirePackage[ngerman]{babel}
+    }
+    % 日本語
+    {ja}
+    {
+        \ifXeTeX
+            \RequirePackage{zxjatype}
+            \let\MokiJapaneseMainFont\setCJKmainfont
+            \let\MokiJapaneseSansFont\setCJKsansfont
+            \let\MokiJapaneseMonoFont\setCJKmonofont
+            \MokiSetupJapanese
+        \else
+            \ifLuaTeX
+                \RequirePackage[match]{luatexja-fontspec}
+                \let\MokiJapaneseMainFont\setmainjfont
+                \let\MokiJapaneseSansFont\setsansjfont
+                \let\MokiJapaneseMonoFont\setmonojfont
+                \MokiSetupJapanese
+            \else
+                \MokiFatalEngineError{Japanese}
+            \fi
+        \fi
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unsupported language}
+        {Please use en, cn, fr, de or ja.}
+}
+
+\endinput

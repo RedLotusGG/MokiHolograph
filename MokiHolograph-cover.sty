@@ -1,0 +1,273 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-cover}
+    [2026/12/24 v0.1 MokiHolograph cover appearance setup]
+
+% ==================================================
+% Cover metadata
+% ==================================================
+
+\newcommand*{\MokiSubtitle}{}
+\newcommand*{\MokiInstitute}{}
+\newcommand*{\MokiVersion}{}
+\newcommand*{\MokiCoverImage}{}
+
+\newcommand{\mokisubtitle}[1]{%
+    \gdef\MokiSubtitle{#1}%
+}
+
+\newcommand{\mokiinstitute}[1]{%
+    \gdef\MokiInstitute{#1}%
+}
+
+\newcommand{\mokiversion}[1]{%
+    \gdef\MokiVersion{#1}%
+}
+
+\newcommand{\mokicoverimage}[1]{%
+    \gdef\MokiCoverImage{#1}%
+}
+
+% ==================================================
+% Cover background
+% ==================================================
+
+\newcommand{\MokiCoverBackground}{%
+    \put(0,0){%
+        \begin{tikzpicture}[
+            overlay,
+            x=\paperwidth,
+            y=\paperheight
+        ]
+
+            % Upper color band
+            \fill[mokiaccent]
+                (0,0) rectangle (1,-0.03);
+
+            % Lower background triangle
+            \fill[mokilight]
+                (0,-1) -- (1,-1)
+                -- (1,-0.84) -- cycle;
+
+            % Lower accent triangle
+            \fill[mokiaccent]
+                (0.64,-1) -- (1,-1)
+                -- (1,-0.88) -- cycle;
+
+        \end{tikzpicture}%
+    }%
+}
+
+% ==================================================
+% Prism Cover Background
+% ==================================================
+
+\newcommand{\MokiPrismCoverBackground}{%
+    \put(0,0){%
+        \begin{tikzpicture}[
+            overlay,
+            x=\paperwidth,
+            y=\paperheight
+        ]
+            % Upper accent
+            \fill[mokiaccent]
+                (0.09,0) rectangle (0.28,-0.017);
+
+            % Prism layers
+            \fill[mokilight]
+                (1,-0.43) -- (1,-1)
+                -- (0.28,-1) -- cycle;
+
+            \fill[mokiline]
+                (1,-0.56) -- (1,-1)
+                -- (0.46,-1) -- cycle;
+
+            \fill[mokiaccent!65!white]
+                (1,-0.69) -- (1,-1)
+                -- (0.64,-1) -- cycle;
+
+            \fill[mokiaccent]
+                (1,-0.85) -- (1,-1)
+                -- (0.81,-1) -- cycle;
+
+            % Thin separation lines
+            \draw[white,line width=1pt]
+                (1,-0.475) -- (0.33,-1);
+
+            \draw[white,line width=1pt]
+                (1,-0.61) -- (0.50,-1);
+
+        \end{tikzpicture}%
+    }%
+}
+
+% ==================================================
+% Independent Cover Layout
+% ==================================================
+
+\newcommand{\MokiCoverLayout}{%
+    \newgeometry{
+        left=26mm,
+        right=26mm,
+        top=24mm,
+        bottom=24mm,
+        ignoreheadfoot,
+        ignoremp
+    }%
+}
+
+\newcommand{\MokiCoverTypography}{%
+    \normalfont
+    \linespread{1}%
+    \fontsize{12}{15}\selectfont
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+}
+
+% ==================================================
+% Shared Cover Renderer
+% ==================================================
+
+\newcommand{\MokiInstallCover}[1]{%
+    \RequirePackage{tikz}%
+    \RequirePackage{graphicx}%
+    %
+    \renewcommand{\maketitle}{%
+        \savegeometry{moki-body-layout}%
+        \MokiCoverLayout
+    
+        \begin{titlepage}
+    
+            \MokiCoverTypography
+
+            \thispagestyle{empty}
+            \hypersetup{pageanchor=false}
+
+            % Selected background
+            \AddToHookNext{shipout/background}{#1}
+
+            \raggedright
+            \vspace*{0.05\textheight}
+
+            % Class identity
+            {\large\sffamily\bfseries
+                \color{mokiaccent}
+                MOKIHOLOGRAPH\par}
+
+            \vspace{1.8em}
+
+            % Main title
+            {\sffamily\bfseries
+                \fontsize{44}{52}\selectfont
+                \color{mokidark}
+                \@title\par}
+
+            % Subtitle
+            \ifx\MokiSubtitle\@empty
+            \else
+                \vspace{0.8em}
+                {\fontsize{19}{24}\selectfont
+                    \color{mokiaccent}
+                    \MokiSubtitle\par}
+            \fi
+
+            \vspace{1.5em}
+
+            {\color{mokiaccent}
+                \rule{0.3\linewidth}{2pt}\par}
+
+            % Optional cover image
+            \ifx\MokiCoverImage\@empty
+            \else
+                \vspace{1.5em}
+
+                \IfFileExists{\MokiCoverImage}
+                {
+                    \includegraphics[
+                        width=0.85\linewidth,
+                        height=0.25\textwidth,
+                        keepaspectratio
+                    ]{\MokiCoverImage}\par
+                }
+                {
+                    \PackageWarning{MokiHolograph-cover}
+                        {Cover image '\MokiCoverImage' not found}
+                }
+            \fi
+
+            \vfill
+
+            % Author
+            {\fontsize{18}{22}\selectfont\bfseries
+                \begin{tabular}[t]{@{}l@{}}
+                    \@author
+                \end{tabular}\par}
+
+            % Institute
+            \ifx\MokiInstitute\@empty
+            \else
+                {\fontsize{16}{20}\selectfont\MokiInstitute\par}
+            \fi
+
+            % Version
+            \ifx\MokiVersion\@empty
+            \else
+                {\fontsize{15}{19}\selectfont\MokiVersion\par}
+            \fi
+
+            % Date
+            {\fontsize{15}{19}\selectfont\@date\par}
+
+            \@thanks
+
+            \vspace{1em}
+
+        \end{titlepage}%
+
+        \hypersetup{pageanchor=true}%
+        \loadgeometry{moki-body-layout}%
+        \setcounter{footnote}{0}%
+    }%
+}
+
+
+% ==================================================
+% Cover Style Selection
+% ==================================================
+
+\MokiStringCase \MokiCoverStyle
+{
+    {classic}
+    {
+        % Keep the standard title page
+    }
+    {geometric}
+    {
+        \MokiInstallCover{\MokiCoverBackground}
+    }
+    {prism}
+    {
+        \MokiInstallCover{\MokiPrismCoverBackground}
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown cover style}
+        {Please use classic, geometric or prism.}
+}
+
+\endinput

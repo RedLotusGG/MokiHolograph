@@ -1,0 +1,156 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{MokiHolograph-references}
+    [2026/12/28 v0.1 Cross-referencing system]
+
+\ExplSyntaxOn
+
+\str_case_e:nnF { \MokiLang }
+{
+    { en } { \PassOptionsToPackage{english}{cleveref} }
+    { fr } { \PassOptionsToPackage{french}{cleveref} }
+    { de } { \PassOptionsToPackage{ngerman}{cleveref} }
+    { cn } { \PassOptionsToPackage{english}{cleveref} }
+    { ja } { \PassOptionsToPackage{english}{cleveref} }
+}
+{
+    \PassOptionsToPackage{english}{cleveref}
+}
+
+\ExplSyntaxOff
+
+\RequirePackage[nameinlink,noabbrev]{cleveref}
+
+\newcommand{\MokiRefNames}[5]{%
+    \crefname{#1}{#2}{#3}%
+    \Crefname{#1}{#4}{#5}%
+}
+
+\newcommand{\MokiRefSame}[3]{%
+    \MokiRefNames{#1}{#2}{#3}{#2}{#3}%
+}
+
+\ExplSyntaxOn
+
+\str_case_e:nnF { \MokiLang }
+{
+    % English
+    { en }
+    {
+        \MokiRefNames{assumption}
+            {assumption}{assumptions}
+            {Assumption}{Assumptions}
+        \MokiRefNames{scheme}
+            {numerical~scheme}{numerical~schemes}
+            {Numerical~scheme}{Numerical~schemes}
+        \MokiRefNames{exercise}
+            {exercise}{exercises}
+            {Exercise}{Exercises}
+        \MokiRefNames{remark}
+            {remark}{remarks}
+            {Remark}{Remarks}
+    }
+
+    % Chinese
+    { cn }
+    {
+        \MokiRefSame{theorem}{定理}{定理}
+        \MokiRefSame{definition}{定义}{定义}
+        \MokiRefSame{lemma}{引理}{引理}
+        \MokiRefSame{corollary}{推论}{推论}
+        \MokiRefSame{proposition}{命题}{命题}
+        \MokiRefSame{example}{例题}{例题}
+        \MokiRefSame{exercise}{习题}{习题}
+        \MokiRefSame{remark}{注记}{注记}
+        \MokiRefSame{assumption}{假设}{假设}
+        \MokiRefSame{scheme}{数值格式}{数值格式}
+        \MokiRefSame{figure}{图}{图}
+        \MokiRefSame{table}{表}{表}
+        \MokiRefSame{equation}{式}{式}
+        \MokiRefSame{chapter}{章}{章}
+        \MokiRefSame{section}{节}{节}
+        \MokiRefSame{subsection}{节}{节}
+        \MokiRefSame{appendix}{附录}{附录}
+        \MokiRefSame{subappendix}{附录}{附录}
+        \MokiRefSame{subsubappendix}{附录}{附录}
+
+        \newcommand{\crefpairconjunction}{和}
+        \newcommand{\crefmiddleconjunction}{、}
+        \newcommand{\creflastconjunction}{和}
+        \newcommand{\crefrangeconjunction}{至}
+    }
+
+    % French
+    { fr }
+    {
+        \MokiRefNames{assumption}
+            {hypothèse}{hypothèses}
+            {Hypothèse}{Hypothèses}
+        \MokiRefNames{scheme}
+            {schéma~numérique}{schémas~numériques}
+            {Schéma~numérique}{Schémas~numériques}
+        \MokiRefNames{exercise}
+            {exercice}{exercices}
+            {Exercice}{Exercices}
+        \MokiRefNames{remark}
+            {remarque}{remarques}
+            {Remarque}{Remarques}
+    }
+
+    % German
+    { de }
+    {
+        \MokiRefSame{assumption}{Annahme}{Annahmen}
+        \MokiRefSame{scheme}
+            {Numerisches~Schema}{Numerische~Schemata}
+        \MokiRefSame{exercise}{Aufgabe}{Aufgaben}
+        \MokiRefSame{remark}{Bemerkung}{Bemerkungen}
+    }
+
+    % Japanese
+    { ja }
+    {
+        \MokiRefSame{theorem}{定理}{定理}
+        \MokiRefSame{definition}{定義}{定義}
+        \MokiRefSame{lemma}{補題}{補題}
+        \MokiRefSame{corollary}{系}{系}
+        \MokiRefSame{proposition}{命題}{命題}
+        \MokiRefSame{example}{例題}{例題}
+        \MokiRefSame{exercise}{演習問題}{演習問題}
+        \MokiRefSame{remark}{注意}{注意}
+        \MokiRefSame{assumption}{仮定}{仮定}
+        \MokiRefSame{scheme}{数値スキーム}{数値スキーム}
+        \MokiRefSame{figure}{図}{図}
+        \MokiRefSame{table}{表}{表}
+        \MokiRefSame{equation}{式}{式}
+        \MokiRefSame{chapter}{章}{章}
+        \MokiRefSame{section}{節}{節}
+        \MokiRefSame{subsection}{節}{節}
+        \MokiRefSame{appendix}{付録}{付録}
+        \MokiRefSame{subappendix}{付録}{付録}
+        \MokiRefSame{subsubappendix}{付録}{付録}
+
+        \newcommand{\crefpairconjunction}{と}
+        \newcommand{\crefmiddleconjunction}{、}
+        \newcommand{\creflastconjunction}{と}
+        \newcommand{\crefrangeconjunction}{～}
+    }
+}
+{}
+
+\ExplSyntaxOff
+
+\endinput

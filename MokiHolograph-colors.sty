@@ -1,0 +1,126 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-colors}
+    [2026/12/24 v0.1 MokiHolograph color system]
+
+\RequirePackage{xcolor}
+
+% ==================================================
+% Color themes
+% ==================================================
+
+\definecolor{moki-blue}{HTML}{345775}
+\definecolor{moki-forest}{HTML}{315C49}
+\definecolor{moki-mono}{HTML}{383838}
+\definecolor{moki-wine}{HTML}{79394A}
+
+% Apply the selected color theme
+\newcommand{\MokiApplyTheme}{%
+    \colorlet{mokiaccent}{moki-\MokiTheme}%
+    \colorlet{mokidark}{mokiaccent!75!black}%
+    \colorlet{mokilight}{mokiaccent!8!white}%
+    \colorlet{mokiline}{mokiaccent!35!white}%
+    \colorlet{mokitext}{black!85!white}%
+}
+
+\MokiApplyTheme
+
+% ======================================================
+% Theme Registry
+% ======================================================
+
+\ExplSyntaxOn
+
+\clist_new:N \g_moki_themes_clist
+
+\clist_gset:Nn \g_moki_themes_clist
+{
+    blue,
+    forest,
+    mono,
+    wine
+}
+
+\ExplSyntaxOff
+
+% ======================================================
+% Custom Theme Registration
+% ======================================================
+
+\ExplSyntaxOn
+
+\NewDocumentCommand{\mokidefinetheme}{mm}
+{
+    \regex_match:nnTF
+        { \A [a-z] [a-z0-9\-]* \Z } {#1}
+    {
+        \regex_match:nnTF
+            { \A [0-9A-Fa-f]{6} \Z } {#2}
+        {
+            \clist_if_in:NnTF \g_moki_themes_clist {#1}
+            {
+                \ClassError{MokiHolograph}
+                    {Theme~'#1'~already~exists}
+                    {Choose~a~different~theme~name.}
+            }
+            {
+                \xglobal\definecolor{moki-#1}{HTML}{#2}
+
+                \clist_gput_right:Nn
+                    \g_moki_themes_clist {#1}
+            }
+        }
+        {
+            \ClassError{MokiHolograph}
+                {Invalid~HTML~color~'#2'}
+                {Use~six~hexadecimal~digits.}
+        }
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Invalid~theme~name~'#1'}
+            {Begin~with~a~lowercase~letter.}
+    }
+}
+
+\ExplSyntaxOff
+
+\@onlypreamble\mokidefinetheme
+
+% ======================================================
+% Theme Selection
+% ======================================================
+
+\ExplSyntaxOn
+
+\NewDocumentCommand{\MokiSelectTheme}{m}
+{
+    \clist_if_in:NnTF \g_moki_themes_clist {#1}
+    {
+        \def\MokiTheme{#1}
+        \MokiApplyTheme
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Unknown~theme~'#1'}
+            {Select~a~built-in~theme~or~define~it~first.}
+    }
+}
+
+\ExplSyntaxOff
+
+\endinput

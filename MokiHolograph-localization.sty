@@ -1,0 +1,209 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-localization}
+    [2026/12/24 v0.1 Localization module]
+
+\ExplSyntaxOn
+
+% Localization dictionary
+\prop_new:N \g_moki_translations_prop
+
+% English dictionary
+\prop_gput_from_keyval:Nn \g_moki_translations_prop
+{
+    en/theorem     = Theorem,
+    en/definition  = Definition,
+    en/lemma       = Lemma,
+    en/corollary   = Corollary,
+    en/proposition = Proposition,
+    en/example     = Example,
+    en/exercise    = Exercise,
+    en/remark      = Remark,
+    en/proof       = Proof,
+    en/solution    = Solution,
+    en/assumption  = Assumption,
+    en/notation    = Notation,
+    en/scheme      = Numerical~Scheme
+}
+
+% Chinese dictionary
+\prop_gput_from_keyval:Nn \g_moki_translations_prop
+{
+    cn/theorem     = 定理,
+    cn/definition  = 定义,
+    cn/lemma       = 引理,
+    cn/corollary   = 推论,
+    cn/proposition = 命题,
+    cn/example     = 例题,
+    cn/exercise    = 练习,
+    cn/remark      = 注,
+    cn/proof       = 证明,
+    cn/solution    = 解,
+    cn/assumption  = 假设,
+    cn/notation    = 记号,
+    cn/scheme      = 数值格式
+}
+
+% French dictionary
+\prop_gput_from_keyval:Nn \g_moki_translations_prop
+{
+    fr/theorem     = Théorème,
+    fr/definition  = Définition,
+    fr/lemma       = Lemme,
+    fr/corollary   = Corollaire,
+    fr/proposition = Proposition,
+    fr/example     = Exemple,
+    fr/exercise    = Exercice,
+    fr/remark      = Remarque,
+    fr/proof       = Démonstration,
+    fr/solution    = Solution,
+    fr/assumption  = Hypothèse,
+    fr/notation    = Notation,
+    fr/scheme      = Schéma~numérique
+}
+
+% German dictionary
+\prop_gput_from_keyval:Nn \g_moki_translations_prop
+{
+    de/theorem     = Satz,
+    de/definition  = Definition,
+    de/lemma       = Lemma,
+    de/corollary   = Korollar,
+    de/proposition = Proposition,
+    de/example     = Beispiel,
+    de/exercise    = Übung,
+    de/remark      = Bemerkung,
+    de/proof       = Beweis,
+    de/solution    = Lösung,
+    de/assumption  = Annahme,
+    de/notation    = Notation,
+    de/scheme      = Numerisches~Schema
+}
+
+% Japanese dictionary
+\prop_gput_from_keyval:Nn \g_moki_translations_prop
+{
+    ja/theorem     = 定理,
+    ja/definition  = 定義,
+    ja/lemma       = 補題,
+    ja/corollary   = 系,
+    ja/proposition = 命題,
+    ja/example     = 例題,
+    ja/exercise    = 練習問題,
+    ja/remark      = 注記,
+    ja/proof       = 証明,
+    ja/solution    = 解答,
+    ja/assumption  = 仮定,
+    ja/notation    = 記法,
+    ja/scheme      = 数値スキーム
+}
+
+% Reference localization
+\prop_gput:Nnn \g_moki_translations_prop
+    { en/bibliography } { References }
+\prop_gput:Nnn \g_moki_translations_prop
+    { cn/bibliography } { 参考文献 }
+\prop_gput:Nnn \g_moki_translations_prop
+    { fr/bibliography } { Références~bibliographiques }
+\prop_gput:Nnn \g_moki_translations_prop
+    { de/bibliography } { Literaturverzeichnis }
+\prop_gput:Nnn \g_moki_translations_prop
+    { ja/bibliography } { 参考文献 }
+
+% Appendix localization
+\prop_gput:Nnn \g_moki_translations_prop
+    { en/appendix } { Appendix }
+\prop_gput:Nnn \g_moki_translations_prop
+    { cn/appendix } { 附录 }
+\prop_gput:Nnn \g_moki_translations_prop
+    { fr/appendix } { Annexe }
+\prop_gput:Nnn \g_moki_translations_prop
+    { de/appendix } { Anhang }
+\prop_gput:Nnn \g_moki_translations_prop
+    { ja/appendix } { 付録 }
+
+% Index and glossary localization
+\prop_gput_from_keyval:Nn \g_moki_translations_prop
+{
+    en/index        = Index,
+    en/glossary     = Glossary,
+    en/acronyms     = List~of~Abbreviations,
+    en/nomenclature = Nomenclature,
+
+    cn/index        = 索引,
+    cn/glossary     = 术语表,
+    cn/acronyms     = 缩略语表,
+    cn/nomenclature = 符号说明,
+
+    fr/index        = Index,
+    fr/glossary     = Glossaire,
+    fr/acronyms     = Liste~des~abréviations,
+    fr/nomenclature = Liste~des~symboles,
+
+    de/index        = Stichwortverzeichnis,
+    de/glossary     = Glossar,
+    de/acronyms     = Abkürzungsverzeichnis,
+    de/nomenclature = Symbolverzeichnis,
+
+    ja/index        = 索引,
+    ja/glossary     = 用語集,
+    ja/acronyms     = 略語一覧,
+    ja/nomenclature = 記号一覧
+}
+
+% ======================================================
+% Translation Interface
+% ======================================================
+
+\NewExpandableDocumentCommand{\mokitranslate}{m}
+{
+    \prop_if_in:NeTF \g_moki_translations_prop
+        { \MokiLang / #1 }
+    {
+        \prop_item:Ne \g_moki_translations_prop
+            { \MokiLang / #1 }
+    }
+    {
+        \prop_if_in:NnTF \g_moki_translations_prop
+            { en/#1 }
+        {
+            \prop_item:Nn \g_moki_translations_prop
+                { en/#1 }
+        }
+        {
+            [#1]
+        }
+    }
+}
+
+\ExplSyntaxOff
+
+% ======================================================
+% mokitranslation Interface
+% ======================================================
+
+\ExplSyntaxOn
+
+\NewDocumentCommand{\mokisettranslation}{m m m}
+{
+    \prop_gput:Nnn \g_moki_translations_prop
+        {#1/#2} {#3}
+}
+
+\ExplSyntaxOff
+
+\endinput

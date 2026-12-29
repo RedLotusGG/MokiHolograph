@@ -1,0 +1,162 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-glossary}
+    [2026/12/29 v0.1 Glossary system]
+
+% ==================================================
+% Glossary system activation
+% ==================================================
+
+\newif\ifMokiGlossarySystem
+
+\MokiStringCase \MokiGlossaryEnabled
+{
+    {true}{\MokiGlossarySystemtrue}
+}
+{}
+
+\MokiStringCase \MokiAcronymsEnabled
+{
+    {true}{\MokiGlossarySystemtrue}
+}
+{}
+
+\MokiStringCase \MokiNomenclatureEnabled
+{
+    {true}{\MokiGlossarySystemtrue}
+}
+{}
+
+\ifMokiGlossarySystem
+
+    % ==============================================
+    % Package options
+    % ==============================================
+
+    \MokiStringCase \MokiGlossaryEnabled
+    {
+        {false}
+        {
+            \PassOptionsToPackage{nomain}{glossaries}
+        }
+    }
+    {}
+
+    \MokiStringCase \MokiAcronymsEnabled
+    {
+        {true}
+        {
+            \PassOptionsToPackage{acronym}{glossaries}
+        }
+    }
+    {}
+
+    \RequirePackage[toc]{glossaries}
+
+    % ==============================================
+    % Nomenclature glossary type
+    % ==============================================
+
+    \MokiStringCase \MokiNomenclatureEnabled
+    {
+        {true}
+        {
+            \newglossary*{symbols}
+                {\mokitranslate{nomenclature}}
+        }
+    }
+    {}
+
+    \makenoidxglossaries
+
+    % ==============================================
+    % Glossary interface
+    % ==============================================
+
+    \MokiStringCase \MokiGlossaryEnabled
+    {
+        {true}
+        {
+            \NewDocumentCommand{\mokiprintglossary}{O{}}{%
+                \printnoidxglossary[
+                    type=main,
+                    title={\mokitranslate{glossary}},
+                    #1
+                ]%
+            }
+        }
+    }
+    {}
+
+    % ==============================================
+    % Acronym interface
+    % ==============================================
+
+    \MokiStringCase \MokiAcronymsEnabled
+    {
+        {true}
+        {
+            \setacronymstyle{long-short}
+            \NewDocumentCommand{\mokiprintacronyms}{O{}}{%
+                \printnoidxglossary[
+                    type=\acronymtype,
+                    title={\mokitranslate{acronyms}},
+                    #1
+                ]%
+            }
+        }
+    }
+    {}
+
+    % ==============================================
+    % Nomenclature interface
+    % ==============================================
+
+    \MokiStringCase \MokiNomenclatureEnabled
+    {
+        {true}
+        {
+            \NewDocumentCommand{\mokinewsymbol}{m m m}{%
+                \newglossaryentry{#1}{
+                    type=symbols,
+                    name={\ensuremath{#2}},
+                    sort={#1},
+                    description={#3}
+                }%
+            }
+            % Register symbols on the first existing shipped page.
+            % This avoids creating an empty paragraph/page immediately
+            % before the symbols heading. No page numbers are printed.
+            \AddToHook{shipout/firstpage}{%
+                \glsaddall[types={symbols}]%
+            }
+            \NewDocumentCommand{\mokiprintnomenclature}{O{}}{%
+                \printnoidxglossary[
+                    type=symbols,
+                    title={\mokitranslate{nomenclature}},
+                    style=long,
+                    nonumberlist,
+                    #1
+                ]%
+            }
+        }
+    }
+    {}
+
+\fi
+
+\endinput

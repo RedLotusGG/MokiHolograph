@@ -1,0 +1,71 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-metadata}
+    [2026/12/24 v0.1 Book metadata management]
+
+% ==================================================
+% Book Metadata Interface
+% ==================================================
+
+\ExplSyntaxOn
+
+\keys_define:nn { moki/book }
+{
+    title .code:n =
+        { \title{#1} },
+
+    subtitle .code:n =
+        { \mokisubtitle{#1} },
+
+    author .code:n =
+        { \author{#1} },
+
+    institute .code:n =
+        { \mokiinstitute{#1} },
+
+    version .code:n =
+        { \mokiversion{#1} },
+
+    date .code:n =
+        { \date{#1} },
+
+    coverimage .code:n =
+        { \mokicoverimage{#1} },
+
+    subject .code:n =
+        { \hypersetup{pdfsubject={#1}} },
+
+    keywords .code:n =
+        { \hypersetup{pdfkeywords={#1}} },
+
+    pdf-title .code:n =
+        { \hypersetup{pdftitle={#1}} },
+
+    pdf-author .code:n =
+        { \hypersetup{pdfauthor={#1}} }
+}
+
+\NewDocumentCommand{\mokibooksetup}{m}
+{
+    \keys_set:nn { moki/book } {#1}
+}
+
+\ExplSyntaxOff
+
+\@onlypreamble\mokibooksetup
+
+\endinput

@@ -1,0 +1,237 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{MokiHolograph-bibliography}
+    [2026/12/29 v0.2 Bibliography system]
+
+\ExplSyntaxOn
+
+% Disable the built-in bibliography system
+\str_if_eq:eeT { \MokiBibStyle } { none }
+{
+    \ExplSyntaxOff
+    \endinput
+}
+
+% ==========================================================
+% Numerical bibliography formats
+% ==========================================================
+
+\cs_new_protected:Npn \moki_bib_numeric:n #1
+{
+    \str_case_e:nnF { \MokiBibFormat }
+    {
+        { standard }
+        {
+            \PassOptionsToPackage
+            {
+                style=#1,
+                sorting=none,
+                doi=true
+            }{biblatex}
+        }
+        { gb7714-2005 }
+        {
+            \PassOptionsToPackage
+            {
+                bibstyle=gb7714-2005,
+                citestyle=#1,
+                sorting=none,
+                gbnamefmt=uppercase,
+                doi=false
+            }{biblatex}
+        }
+        { gb7714-2015 }
+        {
+            \PassOptionsToPackage
+            {
+                bibstyle=gb7714-2015,
+                citestyle=#1,
+                sorting=none,
+                gbnamefmt=uppercase,
+                doi=true
+            }{biblatex}
+        }
+        { gb7714-2025 }
+        {
+            \PassOptionsToPackage
+            {
+                bibstyle=gb7714-2025,
+                citestyle=#1,
+                sorting=none,
+                gbnamefmt=lowercase,
+                doi=true
+            }{biblatex}
+        }
+    }
+    {}
+}
+
+% ==========================================================
+% Citation and bibliography styles
+% ==========================================================
+
+\str_case_e:nnF { \MokiBibStyle }
+{
+    { numeric }
+    {
+        \moki_bib_numeric:n {numeric}
+    }
+    { numeric-comp }
+    {
+        \moki_bib_numeric:n {numeric-comp}
+    }
+    { numeric-super }
+    {
+        \moki_bib_numeric:n {numeric}
+    }
+    { numeric-comp-super }
+    {
+        \moki_bib_numeric:n {numeric-comp}
+    }
+    { authoryear }
+    {
+        \PassOptionsToPackage
+        {
+            style=authoryear,
+            sorting=nyt,
+            doi=true
+        }{biblatex}
+    }
+    { alphabetic }
+    {
+        \PassOptionsToPackage
+        {
+            style=alphabetic,
+            sorting=anyt,
+            doi=true
+        }{biblatex}
+    }
+}
+{}
+
+% ==========================================================
+% Bibliography language
+% ==========================================================
+
+\str_case_e:nnF { \MokiLang }
+{
+    { en }
+    {
+        \PassOptionsToPackage{language=english}{biblatex}
+    }
+    { fr }
+    {
+        \PassOptionsToPackage{language=french}{biblatex}
+    }
+    { de }
+    {
+        \PassOptionsToPackage{language=ngerman}{biblatex}
+    }
+    { cn }
+    {
+        \PassOptionsToPackage{language=english}{biblatex}
+    }
+    { ja }
+    {
+        \PassOptionsToPackage{language=english}{biblatex}
+    }
+}
+{
+    \PassOptionsToPackage{language=english}{biblatex}
+}
+
+\ExplSyntaxOff
+
+% ==========================================================
+% Required packages
+% ==========================================================
+
+\RequirePackage{csquotes}
+
+\RequirePackage[
+    backend=biber,
+    natbib=true,
+    url=true,
+    isbn=false
+]{biblatex}
+
+% ==========================================================
+% Localized bibliography title
+% ==========================================================
+
+\ExplSyntaxOn
+
+\exp_args:NNx \prop_get:NnNTF
+    \g_moki_translations_prop
+    { \MokiLang/bibliography }
+    \l_tmpa_tl
+{
+    \cs_new:Npx \MokiBibliographyTitle
+        { \exp_not:V \l_tmpa_tl }
+}
+{
+    \cs_new:Npn \MokiBibliographyTitle
+        { References }
+}
+
+\ExplSyntaxOff
+
+% ==========================================================
+% Bibliography printing interface
+% ==========================================================
+
+\NewDocumentCommand{\mokiprintbibliography}{O{}}{%
+    \printbibliography[
+        heading=bibintoc,
+        title={\MokiBibliographyTitle},
+        #1
+    ]%
+}
+
+% ==========================================================
+% Superscript citations
+% ==========================================================
+
+\NewDocumentCommand{\upcite}{o o m}{%
+    \textsuperscript{%
+        \IfNoValueTF{#1}
+        {\parencite{#3}}
+        {%
+            \IfNoValueTF{#2}
+            {\parencite[#1]{#3}}
+            {\parencite[#1][#2]{#3}}%
+        }%
+    }%
+}
+
+\ExplSyntaxOn
+
+\str_case_e:nnF { \MokiBibStyle }
+{
+    { numeric-super }
+    {
+        \RenewCommandCopy{\cite}{\upcite}
+    }
+    { numeric-comp-super }
+    {
+        \RenewCommandCopy{\cite}{\upcite}
+    }
+}
+{}
+
+\ExplSyntaxOff
+
+\endinput

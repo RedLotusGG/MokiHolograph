@@ -1,0 +1,229 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+% \documentclass[
+%     11pt,
+%     a4paper,
+%     oneside,
+%     lang=fr,
+%     font=palatino,
+%     mathfont=stix,
+%     layout=compact,
+%     chapterstyle=geometric,
+%     theoremstyle=boxed,
+%     headerstyle=fancy,
+%     coverstyle=geometric,
+%     tocstyle=modern,
+% ]{MokiHolograph}
+
+% \mokidefinetheme{lavender}{79639C}
+% \mokidefinetheme{amber}{A16B32}
+% \mokidefinetheme{teal}{287C80}
+
+% \mokisetup{
+%     theme=teal,
+%     linespread=1.05,
+%     linkstyle=colored
+% }
+
+% \usepackage{lipsum}
+
+% % \geometry{showframe}
+
+% \title{Computational Fluid Dynamics}
+
+% \mokisubtitle{Theory and Numerical Methods}
+
+% \author{Moki Shoto}
+
+% \mokiinstitute{Jialidun University}
+
+% \mokiversion{Version 0.1}
+
+% \date{December 2026}
+
+% \begin{document}
+
+% \maketitle
+
+% \frontmatter
+% \tableofcontents
+
+% \mainmatter
+
+% \chapter{Introduction}
+% \label{chap:intro}
+
+% \section{Conservation of Mass}
+
+% \begin{equation}
+%     \nabla\cdot\mathbf{u}=0
+%     \label{eq:continuity}
+% \end{equation}
+
+% \begin{theorem}
+%     \label{thm:continuity}
+%     Incompressible flows are divergence-free.
+% \end{theorem}
+
+% \chapter{Numerical Methods}
+
+% According to Theorem~\ref{thm:continuity}
+% in Chapter~\ref{chap:intro},
+% Equation~\eqref{eq:continuity} should be satisfied.
+
+% For more information, visit
+% \href{https://www.latex-project.org}{LaTeX Project}.
+
+% \chapter[数值方法]{计算流体力学中的数值离散方法及其稳定性分析}
+
+% \section{控制方程}
+
+% \lipsum[1-12]
+
+% \section{质量守恒方程}
+
+% \subsection{不可压缩流体}
+
+% 质量守恒方程（Continuity Equation）可以表示为
+
+% \begin{equation}
+%     \frac{\partial \rho}{\partial t}
+%     + \nabla \cdot (\rho \mathbf{u}) = 0.
+% \end{equation}
+
+% \accenttext{The conservation of mass.}
+
+% The Navier--Stokes equations describe
+% the motion of viscous fluids.
+
+% \begin{equation}
+%     \rho
+%     \left(
+%         \frac{\partial\mathbf{u}}{\partial t}
+%         + \mathbf{u}\cdot\nabla\mathbf{u}
+%     \right)
+%     =
+%     -\nabla p
+%     + \mu\nabla^2\mathbf{u}
+%     + \rho\mathbf{g}.\sum_{i=1}^\infty v\nu
+% \end{equation}
+
+% \chapter{数值离散方法及其稳定性分析}
+
+% \chapter*{前言}
+
+% \begin{theorem}[高斯散度定理]
+%     \label{thm:gauss}
+
+%     设 $\Omega$ 为具有分片光滑边界的有界区域，
+%     $\mathbf{F}$ 为连续可微的向量场，则
+
+%     \begin{equation}
+%         \int_\Omega
+%         \nabla\cdot\mathbf{F}\,\mathrm{d}V
+%         =
+%         \oint_{\partial\Omega}
+%         \mathbf{F}\cdot\mathbf{n}\,\mathrm{d}S.
+%     \end{equation}
+% \end{theorem}
+
+% \begin{definition}[无散场]
+%     如果向量场满足
+
+%     \[
+%         \nabla\cdot\mathbf{F}=0,
+%     \]
+
+%     则称其为无散场。
+% \end{definition}
+
+% \begin{example}
+%     判断速度场
+%     $\mathbf{u}=(2x,-2y)$
+%     是否为无散场。
+% \end{example}
+
+% \begin{proof}
+%     由散度的定义，
+
+%     \[
+%         \nabla\cdot\mathbf{u}
+%         =2-2=0.
+%     \]
+% \end{proof}
+
+% 由定理~\ref{thm:gauss} 可知……
+
+% \begin{itemize}
+%     \item \mokitranslate{theorem}
+%     \item \mokitranslate{definition}
+%     \item \mokitranslate{lemma}
+%     \item \mokitranslate{example}
+%     \item \mokitranslate{exercise}
+% \end{itemize}
+
+% \end{document}
+
+
+
+
+
+\documentclass[
+    oneside,
+    lang=ja,
+    theme=forest,
+    theoremstyle=boxed,
+    chapterstyle=geometric,
+    headerstyle=fancy,
+    coverstyle=geometric,
+    tocstyle=modern,
+    layout=compact
+]{MokiHolograph}
+
+\title{数値流体力学}
+\author{木門 雎人}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\chapter{流体力学の基礎}
+
+\section{連続の式}
+
+非圧縮性流体の連続の式は、次のように表される。
+
+\begin{equation}
+    \nabla\cdot\mathbf{u}=0
+\end{equation}
+
+\begin{definition}
+    密度が一定である流体を非圧縮性流体という。
+\end{definition}
+
+\begin{theorem}[発散定理]
+    ベクトル場の発散の体積積分は、
+    境界面を通過する流束の面積積分に等しい。
+\end{theorem}
+
+\newpage
+
+\begin{definition}
+    密度が一定である流体を非圧縮性流体という。
+\end{definition}
+
+\end{document}

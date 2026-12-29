@@ -1,0 +1,101 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-fonts}
+    [2026/12/24 v0.1 MokiHolograph text and math fonts setup]
+
+% ==================================================
+% Text font configuration
+% ==================================================
+
+\ifPDFTeX
+
+    \RequirePackage[T1]{fontenc}
+
+    \MokiStringCase \MokiFont
+    {
+        {default} { \RequirePackage[nomath]{lmodern} }
+        {palatino} { \RequirePackage{tgpagella} }
+        {times} { \RequirePackage{tgtermes} }
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Unknown text font}
+            {Please use default, palatino or times.}
+    }
+
+\else
+
+    \RequirePackage{fontspec}
+
+    \MokiStringCase \MokiFont
+    {
+        {default} { }
+        {palatino} { \setmainfont{TeX Gyre Pagella} }
+        {times} { \setmainfont{TeX Gyre Termes} }
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Unknown text font}
+            {Please use default, palatino or times.}
+    }
+
+\fi
+
+% ==================================================
+% Math font configuration
+% ==================================================
+
+\ifPDFTeX
+
+    \MokiStringCase \MokiMathFont
+    {
+        {default} { \RequirePackage{amssymb} }
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Selected math font requires a Unicode engine}
+            {Please use XeLaTeX or LuaLaTeX.}
+    }
+
+\else
+
+    \MokiStringCase \MokiMathFont
+    {
+        {default} 
+        {
+            \RequirePackage{amssymb}
+        }
+        {stix} 
+        { 
+            \RequirePackage{unicode-math}
+            \setmathfont{STIXTwoMath-Regular.otf}
+        }
+        {pagella} 
+        { 
+            \RequirePackage{unicode-math}
+            \setmathfont{texgyrepagella-math.otf} 
+        }
+    }
+    {
+        \ClassError{MokiHolograph}
+            {Unknown math font}
+            {Please use default, stix or pagella.}
+    }
+
+\fi
+
+\endinput

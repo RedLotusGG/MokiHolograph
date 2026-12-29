@@ -1,0 +1,51 @@
+MokiHolograph — Distribution Manifest
+Version 0.1 (release candidate)
+Copyright 2026 Moki
+
+The original MokiHolograph work consists of the following files and is
+licensed under the LaTeX Project Public License, version 1.3c.
+Maintenance status: maintained.
+Current Maintainer: Moki.
+
+Core class and modules
+----------------------
+MokiHolograph.cls
+MokiHolograph-appendix.sty
+MokiHolograph-bibliography.sty
+MokiHolograph-colors.sty
+MokiHolograph-cover.sty
+MokiHolograph-fonts.sty
+MokiHolograph-glossary.sty
+MokiHolograph-header.sty
+MokiHolograph-headings.sty
+MokiHolograph-index.sty
+MokiHolograph-language.sty
+MokiHolograph-layout.sty
+MokiHolograph-localization.sty
+MokiHolograph-metadata.sty
+MokiHolograph-navigation.sty
+MokiHolograph-pagination.sty
+MokiHolograph-references.sty
+MokiHolograph-theorems.sty
+
+Documentation and release materials
+-----------------------------------
+README.md
+README_CN.md
+manifest.txt
+docs/MokiHolograph-manual.tex
+docs/MokiHolograph-manual.pdf
+
+Examples and tests
+------------------
+main.tex
+references.bib
+tests/test-compact.tex
+tests/test-regression.tex
+examples/minimal.tex
+examples/full-example.tex
+
+Accompanying license document: LICENSE
+The license text itself retains the LaTeX3 Project's copyright.
+External TeX packages, fonts and cited publications are not included in
+this work; their own applicable terms remain unchanged.

@@ -1,0 +1,127 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-pagination}
+    [2026/12/30 v0.1 Pagination system]
+
+\RequirePackage{etoolbox}
+
+% ==================================================
+% Blank page configuration
+% ==================================================
+
+\MokiStringCase \MokiBlankPage
+{
+    {normal}
+    {
+        % Keep the original blank page style
+    }
+    {empty}
+    {
+        \renewcommand{\cleardoublepage}{%
+            \clearpage
+            \if@twoside
+                \ifodd\c@page
+                \else
+                    \hbox{}%
+                    \thispagestyle{empty}%
+                    \newpage
+                    \if@twocolumn
+                        \hbox{}%
+                        \newpage
+                    \fi
+                \fi
+            \fi
+        }
+    }
+}
+{}
+
+% ==================================================
+% Chapter opening configuration
+% ==================================================
+
+\MokiStringCase \MokiChapterOpen
+{
+    {auto}
+    {
+        % Keep the original book behavior
+    }
+    {right}
+    {
+        \@openrighttrue
+    }
+    {any}
+    {
+        \@openrightfalse
+        \let\cleardoublepage\clearpage
+    }
+}
+{}
+
+% ==================================================
+% Page numbering configuration
+% ==================================================
+
+\newif\ifMokiFrontMatterStarted
+
+\newcommand{\MokiApplyFrontNumbering}{%
+    \MokiFrontMatterStartedtrue
+    \expandafter\pagenumbering\expandafter
+        {\MokiFrontNumbering}%
+}
+
+\newcommand{\MokiApplyMainNumbering}{%
+    \ifMokiFrontMatterStarted
+        \ifdefstrequal
+            {\MokiFrontNumbering}
+            {\MokiMainNumbering}
+        {}
+        {%
+            \expandafter\pagenumbering\expandafter
+                {\MokiMainNumbering}%
+        }%
+    \else
+        \expandafter\pagenumbering\expandafter
+            {\MokiMainNumbering}%
+    \fi
+}
+
+% ==================================================
+% Front matter and main matter
+% ==================================================
+
+\patchcmd{\frontmatter}
+    {\pagenumbering{roman}}
+    {\MokiApplyFrontNumbering}
+    {}
+    {
+        \PackageError{MokiHolograph-pagination}
+            {Cannot patch frontmatter}
+            {Check the definition of frontmatter.}
+    }
+
+\patchcmd{\mainmatter}
+    {\pagenumbering{arabic}}
+    {\MokiApplyMainNumbering}
+    {}
+    {
+        \PackageError{MokiHolograph-pagination}
+            {Cannot patch mainmatter}
+            {Check the definition of mainmatter.}
+    }
+
+\endinput

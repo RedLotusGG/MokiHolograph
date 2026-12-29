@@ -1,0 +1,79 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-layout}
+    [2026/12/24 v0.1 MokiHolograph geometry, page layout and paragraphs setup]
+
+% ==================================================
+% Page layout configuration
+% ==================================================
+
+\RequirePackage{geometry}
+
+\MokiStringCase \MokiLayout
+{
+    {classic}
+    {
+        \geometry{
+            inner=30mm,
+            outer=25mm,
+            top=25mm,
+            bottom=28mm
+        }
+    }
+    {compact}
+    {
+        \geometry{
+            inner=18mm,
+            outer=18mm,
+            top=18mm,
+            bottom=20mm
+        }
+    }
+    {notes}
+    {
+        \geometry{
+            inner=25mm,
+            outer=40mm,
+            top=25mm,
+            bottom=28mm,
+            marginparwidth=30mm,
+            marginparsep=4mm
+        }
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown page layout}
+        {Please use classic, compact or notes.}
+}
+
+% ==================================================
+% Paragraph configuration
+% ==================================================
+
+% Apply line spacing
+\newcommand{\MokiApplyLineSpread}{%
+    \linespread{\MokiLineSpread}%
+    \selectfont
+}
+
+\MokiApplyLineSpread
+
+\RequirePackage{indentfirst}
+\setlength{\parindent}{1.5em}
+
+\endinput

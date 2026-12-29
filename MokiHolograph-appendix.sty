@@ -1,0 +1,53 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-appendix}
+    [2026/12/29 v0.1 Appendix system]
+
+% ==================================================
+% Appendix heading configuration
+% ==================================================
+
+\@ifundefined{CTEXthechapter}
+{}
+{
+    \ctexset{
+        appendix = {
+            name = {\appendixname\space},
+            number = \Alph{chapter},
+            numbering = true
+        }
+    }
+}
+
+% ==================================================
+% Appendix localization and cross-referencing
+% ==================================================
+
+\AddToHook{cmd/appendix/before}{%
+    \renewcommand{\appendixname}{%
+        \mokitranslate{appendix}%
+    }%
+    \@ifpackageloaded{cleveref}
+    {%
+        \crefalias{chapter}{appendix}%
+        \crefalias{section}{subappendix}%
+        \crefalias{subsection}{subsubappendix}%
+    }
+    {}%
+}
+
+\endinput

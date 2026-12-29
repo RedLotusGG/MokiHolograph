@@ -1,0 +1,249 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-theorems}
+    [2026/12/24 v0.1 MokiHolograph theorem environments setup]
+
+% ==================================================
+% Theorem Localization
+% ==================================================
+
+\newcommand{\MokiTheoremName}{\mokitranslate{theorem}}
+\newcommand{\MokiDefinitionName}{\mokitranslate{definition}}
+\newcommand{\MokiLemmaName}{\mokitranslate{lemma}}
+\newcommand{\MokiCorollaryName}{\mokitranslate{corollary}}
+\newcommand{\MokiPropositionName}{\mokitranslate{proposition}}
+\newcommand{\MokiExampleName}{\mokitranslate{example}}
+\newcommand{\MokiExerciseName}{\mokitranslate{exercise}}
+\newcommand{\MokiRemarkName}{\mokitranslate{remark}}
+
+\AtBeginDocument{%
+    \renewcommand{\proofname}{\mokitranslate{proof}}%
+}
+
+% ==================================================
+% Theorem environments
+% ==================================================
+
+\theoremstyle{plain}
+
+\newtheorem{theorem}{\MokiTheoremName}[chapter]
+\newtheorem{lemma}[theorem]{\MokiLemmaName}
+\newtheorem{proposition}[theorem]{\MokiPropositionName}
+\newtheorem{corollary}[theorem]{\MokiCorollaryName}
+
+\theoremstyle{definition}
+
+\newtheorem{definition}[theorem]{\MokiDefinitionName}
+\newtheorem{example}{\MokiExampleName}[chapter]
+\newtheorem{exercise}{\MokiExerciseName}[chapter]
+
+\theoremstyle{remark}
+
+\newtheorem*{remark}{\MokiRemarkName}
+
+% ==================================================
+% Theorem appearance
+% ==================================================
+
+\MokiStringCase \MokiTheoremStyle
+{
+    {classic}
+    {
+        % keep the default amsthm appearance
+    }
+    {boxed}
+    {
+        \RequirePackage{tcolorbox}
+        \tcbuselibrary{skins,breakable}
+
+        \tcbset{
+            moki base/.style={
+                enhanced,
+                breakable,
+                before skip=10pt,
+                after skip=10pt,
+                left=3mm,
+                right=3mm,
+                top=2mm,
+                bottom=2mm
+            },
+            moki theorem/.style={
+                moki base,
+                colback=mokilight,
+                colframe=mokiaccent,
+                boxrule=0.6pt,
+                arc=1mm
+            },
+            moki definition/.style={
+                moki base,
+                colback=white,
+                frame hidden,
+                boxrule=0pt,
+                arc=0pt,
+                borderline west={1.5pt}{0pt}{mokiaccent}
+            },
+            moki example/.style={
+                moki base,
+                colback=black!4!white,
+                colframe=black!20!white,
+                boxrule=0pt,
+                arc=1mm
+            }
+        }
+
+        \tcolorboxenvironment{theorem}{moki theorem}
+        \tcolorboxenvironment{lemma}{moki theorem}
+        \tcolorboxenvironment{proposition}{moki theorem}
+        \tcolorboxenvironment{corollary}{moki theorem}
+
+        \tcolorboxenvironment{definition}{moki definition}
+
+        \tcolorboxenvironment{example}{moki example}
+        \tcolorboxenvironment{exercise}{moki example}
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown theorem style}
+        {Please use classic or boxed.}
+}
+
+% ==================================================
+% Custom Theorem Configuration
+% ==================================================
+
+\ExplSyntaxOn
+
+\tl_new:N \l_moki_custom_style_tl
+\tl_new:N \l_moki_custom_numbering_tl
+
+\keys_define:nn { moki/theorem }
+{
+    style .choices:nn =
+        { theorem, definition, example }
+    {
+        \tl_set:NV
+            \l_moki_custom_style_tl
+            \l_keys_choice_tl
+    },
+
+    numbering .choices:nn =
+        { shared, chapter, none }
+    {
+        \tl_set:NV
+            \l_moki_custom_numbering_tl
+            \l_keys_choice_tl
+    }
+}
+
+\ExplSyntaxOff
+
+% ==================================================
+% Theorem Environment Generator
+% ==================================================
+
+\ExplSyntaxOn
+
+\cs_new_protected:Npn \moki_create_theorem:nn #1#2
+{
+    \group_begin:
+
+    % Select amsthm style
+    \str_case:Vn \l_moki_custom_style_tl
+    {
+        {theorem}{\theoremstyle{plain}}
+        {definition}{\theoremstyle{definition}}
+        {example}{\theoremstyle{definition}}
+    }
+
+    % Select numbering system
+    \str_case:Vn \l_moki_custom_numbering_tl
+    {
+        {shared}
+        {
+            \newtheorem{#1}[theorem]{#2}
+        }
+        {chapter}
+        {
+            \newtheorem{#1}{#2}[chapter]
+        }
+        {none}
+        {
+            \newtheorem*{#1}{#2}
+        }
+    }
+
+    \group_end:
+
+    % Apply the selected box appearance
+    \str_if_eq:VnT \MokiTheoremStyle { boxed }
+    {
+        \str_case:Vn \l_moki_custom_style_tl
+        {
+            {theorem}
+            {
+                \tcolorboxenvironment{#1}{moki~theorem}
+            }
+            {definition}
+            {
+                \tcolorboxenvironment{#1}{moki~definition}
+            }
+            {example}
+            {
+                \tcolorboxenvironment{#1}{moki~example}
+            }
+        }
+    }
+}
+
+\ExplSyntaxOff
+
+% ==================================================
+% Public Theorem Interface
+% ==================================================
+
+\ExplSyntaxOn
+
+\NewDocumentCommand{\mokinewtheorem}{O{}mm}
+{
+    % Default configuration
+    \tl_set:Nn \l_moki_custom_style_tl
+        {theorem}
+
+    \tl_set:Nn \l_moki_custom_numbering_tl
+        {shared}
+
+    % Process user options
+    \keys_set:nn { moki/theorem } {#1}
+
+    % Prevent duplicate environment names
+    \cs_if_exist:cTF {#2}
+    {
+        \ClassError{MokiHolograph}
+            {Environment~'#2'~already~exists}
+            {Please~choose~another~environment~name.}
+    }
+    {
+        \moki_create_theorem:nn {#2}{#3}
+    }
+}
+
+\ExplSyntaxOff
+
+\@onlypreamble\mokinewtheorem
+
+\endinput

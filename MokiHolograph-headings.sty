@@ -1,0 +1,150 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+%
+% This work may be distributed and/or modified under
+% the terms of the LaTeX Project Public License,
+% version 1.3c.
+%
+% https://www.latex-project.org/lppl/lppl-1-3c.txt
+%
+% LPPL maintenance status: maintained.
+% Current Maintainer: Moki.
+%
+% This work consists of all files listed in manifest.txt.
+
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+
+\ProvidesPackage{MokiHolograph-headings}
+    [2026/12/24 v0.1 MokiHolograph chapterbar and all sections style setup]
+
+% ==================================================
+% Chapter style configuration
+% ==================================================
+
+\newcommand{\MokiChapterBar}{%
+    \par\nobreak\vskip 10pt
+    \noindent
+    \begin{tikzpicture}[x=\linewidth,y=1mm]
+
+        % Background bar
+        \fill[mokilight]
+            (0,0) rectangle (1,6);
+
+        % Main polygon
+        \fill[mokiaccent]
+            (0,0) -- (0.27,0) -- (0.32,6) -- (0,6) -- cycle;
+
+        % Secondary polygon
+        \fill[mokiaccent!65!white]
+            (0.30,0) -- (0.33,0) -- (0.38,6) -- (0.35,6) -- cycle;
+
+        % Tertiary polygon
+        \fill[mokiaccent!35!white]
+            (0.36,0) -- (0.39,0) -- (0.44,6) -- (0.41,6) -- cycle;
+            
+    \end{tikzpicture}%
+    \par
+}
+
+\MokiStringCase \MokiChapterStyle
+{
+    {classic}
+    {
+        % keep the original heading style
+    }
+    {fancy}
+    {
+        \ifMokiChinese
+        \else
+            \RequirePackage{ctexheading}
+        \fi
+
+        \ctexset{
+            chapter = {
+                format = \raggedright\sffamily\bfseries,
+                nameformat = \Large\color{mokiaccent},
+                numberformat = \Large,
+                titleformat = \Huge\color{mokidark},
+                beforeskip = 20pt,
+                afterskip = 28pt,
+                aftername = {
+                    \par\nobreak\vskip 8pt
+                },
+                aftertitle = {
+                    \par\nobreak\vskip 8pt
+                    \noindent
+                    {\color{mokiaccent}
+                    \rule{\linewidth}{1.2pt}}
+                    \par
+                }
+            }
+        }
+    }
+    {geometric}
+    {
+        \ifMokiChinese
+        \else
+            \RequirePackage{ctexheading}
+        \fi
+
+        \RequirePackage{tikz}
+
+        \ctexset{
+            chapter = {
+                format = \raggedright\sffamily\bfseries,
+                nameformat = \Large\color{mokiaccent},
+                numberformat = \Large,
+                titleformat = \Huge\color{mokidark},
+                beforeskip = 20pt,
+                afterskip = 30pt,
+                aftername = {
+                    \par\nobreak\vskip 10pt
+                },
+                aftertitle = {
+                    \MokiChapterBar
+                }
+            },
+            section = {
+                format = \Large\sffamily\bfseries
+                         \color{mokidark},
+                beforeskip = 2.5ex,
+                afterskip = 1.2ex
+            },
+            subsection = {
+                format = \large\sffamily\bfseries
+                         \color{mokidark},
+                beforeskip = 2ex,
+                afterskip = 1ex 
+            }
+        }
+    }
+}
+{
+    \ClassError{MokiHolograph}
+        {Unknown chapter style}
+        {Please use classic, fancy or geometric.}
+}
+
+% ==================================================
+% Japanese Chapter Localization
+% ==================================================
+
+\MokiStringCase \MokiLang
+{
+    {ja}
+    {
+        \@ifpackageloaded{ctexheading}
+        {
+            \ctexset{
+                chapter = {
+                    name = {第,章},
+                    number = \thechapter
+                }
+            }
+        }
+        {}
+    }
+}
+{}
+
+\endinput
