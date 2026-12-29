@@ -1,0 +1,1055 @@
+% MokiHolograph v0.1 -- English user manual
+% Place beside MokiHolograph.cls and its internal .sty files.
+% Overleaf: select this file as Main document and choose XeLaTeX.
+% Geometric headings are preferred; use classic if ctexheading is absent.
+\IfFileExists{ctexheading.sty}
+  {\PassOptionsToClass{chapterstyle=geometric}{MokiHolograph}}
+  {\PassOptionsToClass{chapterstyle=classic}{MokiHolograph}}
+
+\documentclass[
+    a4paper,12pt,oneside,
+    lang=en,theme=blue,
+    font=default,mathfont=stix,
+    layout=compact,linespread=1.00,
+    theoremstyle=boxed,
+    headerstyle=fancy,coverstyle=prism,
+    tocstyle=modern,linkstyle=colored,
+    footerstyle=center,chapterpagestyle=plain,
+    chapteropen=any,blankpage=empty,
+    frontnumbering=Roman,mainnumbering=arabic,
+    bibstyle=none,index=true
+]{MokiHolograph}
+
+% Manual-specific packages and styles, not part of the class API.
+\usepackage{booktabs,tabularx,array,listings,indentfirst,needspace}
+% Manual typography: Times-style text, Helvetica-style headings,
+% Courier-style source. Prefer TeX Gyre in Overleaf, or URW Nimbus.
+% No changes to the class or its font interface are required.
+\IfFontExistsTF{TeX Gyre Termes}
+  {\setmainfont{TeX Gyre Termes}}
+  {\IfFileExists{/usr/share/fonts/opentype/urw-base35/NimbusRoman-Regular.otf}
+    {\setmainfont[Path=/usr/share/fonts/opentype/urw-base35/,
+        BoldFont=NimbusRoman-Bold.otf,ItalicFont=NimbusRoman-Italic.otf,
+        BoldItalicFont=NimbusRoman-BoldItalic.otf]{NimbusRoman-Regular.otf}}
+    {\IfFontExistsTF{Nimbus Roman}{\setmainfont{Nimbus Roman}}{}}}
+\IfFontExistsTF{TeX Gyre Heros}
+  {\setsansfont{TeX Gyre Heros}}
+  {\IfFileExists{/usr/share/fonts/opentype/urw-base35/NimbusSans-Regular.otf}
+    {\setsansfont[Path=/usr/share/fonts/opentype/urw-base35/,
+        BoldFont=NimbusSans-Bold.otf,ItalicFont=NimbusSans-Italic.otf,
+        BoldItalicFont=NimbusSans-BoldItalic.otf]{NimbusSans-Regular.otf}}
+    {\IfFontExistsTF{Nimbus Sans}{\setsansfont{Nimbus Sans}}{}}}
+\IfFontExistsTF{TeX Gyre Cursor}
+  {\setmonofont{TeX Gyre Cursor}}
+  {\IfFileExists{/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Regular.otf}
+    {\setmonofont[Path=/usr/share/fonts/opentype/urw-base35/,
+        BoldFont=NimbusMonoPS-Bold.otf,ItalicFont=NimbusMonoPS-Italic.otf,
+        BoldItalicFont=NimbusMonoPS-BoldItalic.otf]{NimbusMonoPS-Regular.otf}}
+    {\IfFontExistsTF{Nimbus Mono PS}{\setmonofont{Nimbus Mono PS}}{}}}
+
+% 12pt body, standard 14.5pt baseline; first-line indentation
+% approximately 6.2 mm (1.5 em), including after headings.
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{2pt}
+\geometry{inner=18mm,outer=18mm,top=22mm,bottom=23mm}
+\setlength{\headheight}{18pt}
+\setlength{\headsep}{10pt}
+\setlength{\footskip}{24pt}
+
+% Keep the native Moki chapter bar while improving the title hierarchy.
+% In full TeX Live, use the class's ctexheading-based geometric style.
+% In smaller installations, reproduce only Moki's own bar and typography
+% with standard book headings (not the reference template's design).
+\makeatletter
+\IfFileExists{ctexheading.sty}{%
+    \ctexset{
+        chapter = {
+            format=\raggedright\sffamily\bfseries,
+            titleformat=\Huge\color{mokidark},
+            beforeskip=12pt,
+            afterskip=20pt,
+            afterindent=true
+        },
+        section = {
+            format=\large\sffamily\bfseries\color{mokidark},
+            beforeskip=2.5ex,
+            afterskip=1.2ex,
+            afterindent=true
+        },
+        subsection = {
+            format=\normalsize\sffamily\bfseries\color{mokidark},
+            beforeskip=2ex,
+            afterskip=0.9ex,
+            afterindent=true
+        }
+    }
+}{%
+    \renewcommand{\@makechapterhead}[1]{%
+        \vspace*{12pt}%
+        {\parindent\z@\raggedright\normalfont
+            \ifnum\c@secnumdepth>\m@ne
+                \if@mainmatter
+                    {\Large\sffamily\bfseries\color{mokiaccent}%
+                    \@chapapp\space\thechapter\par\nobreak}%
+                    \vskip 8pt
+                \fi
+            \fi
+            {\Huge\sffamily\bfseries\color{mokidark}##1\par\nobreak}%
+            \MokiChapterBar
+            \vskip 20pt
+        }%
+    }
+    \renewcommand{\@makeschapterhead}[1]{%
+        \vspace*{12pt}%
+        {\parindent\z@\raggedright
+            \Huge\sffamily\bfseries\color{mokidark}##1\par\nobreak
+            \MokiChapterBar
+            \vskip 20pt
+        }%
+    }
+    \renewcommand{\section}{\@startsection{section}{1}{\z@}%
+        {2.5ex plus .5ex minus .3ex}{1.2ex}%
+        {\large\sffamily\bfseries\color{mokidark}}}
+    \renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+        {2ex plus .3ex minus .2ex}{.9ex}%
+        {\normalsize\sffamily\bfseries\color{mokidark}}}
+}
+\makeatother
+\lstset{
+    language=[LaTeX]TeX,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{mokiaccent}\bfseries,
+    commentstyle=\color{mokitext},
+    backgroundcolor=\color{mokilight},
+    rulecolor=\color{mokiaccent},
+    frame=l,framesep=5pt,xleftmargin=16pt,
+    numbers=left,numberstyle=\scriptsize\color{mokitext},
+    numbersep=6pt,stepnumber=1,
+    showstringspaces=false,
+    columns=fullflexible,keepspaces=true,
+    breaklines=true,breakatwhitespace=false,
+    aboveskip=0.65em,belowskip=0.7em
+}
+\newcommand{\api}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\opt}[1]{\texttt{#1}}
+\newcommand{\swatch}[1]{\textcolor{moki-#1}{\rule{1.8em}{1.05ex}}}
+\newcommand{\manualnote}[1]{\par\smallskip\noindent
+    \textcolor{mokiaccent}{\textbf{Note.}}\ #1\par\smallskip}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+
+\mokibooksetup{
+    title={User Manual},
+    subtitle={Reference Guide for Version 0.1},
+    author={Baochen Xu},
+    version={Release candidate -- revised user guide},
+    date={30 December 2026},
+    subject={MokiHolograph LaTeX book class -- user documentation},
+    keywords={LaTeX, MokiHolograph, user manual, academic books},
+    pdf-title={MokiHolograph v0.1 User Manual},
+    pdf-author={Baochen Xu}
+}
+
+% Live demonstrations of the theorem creation interface.
+\mokinewtheorem[style=definition,numbering=chapter]
+    {assumption}{\mokitranslate{assumption}}
+\mokinewtheorem[style=example,numbering=chapter]
+    {scheme}{\mokitranslate{scheme}}
+\mokishowconfig
+
+\begin{document}
+\maketitle
+\frontmatter
+
+\chapter*{About this guide}
+\addcontentsline{toc}{chapter}{About this guide}
+MokiHolograph is a personal \LaTeX{} book class developed for scientific
+writing, lecture notes, textbooks, and research documentation. This
+English manual is typeset with the class itself and documents the
+interfaces available in the version 0.1 release candidate dated
+30 December 2026.
+
+Each code sample indicates whether it belongs in the preamble or the
+document body. Options shown in separate class declarations are
+alternatives; do not load the class twice. Bibliography and glossary
+examples appear as source code so that this manual can compile without
+enabling those optional systems.
+
+\medskip
+\noindent\textbf{Reading paths.}
+Begin with Sections~\ref{ch:install} and \ref{ch:quick} for installation and a first document. Section~\ref{ch:options} lists all class options. Chapter~\ref{ch:design} explains appearance; Section~\ref{ch:trouble} covers troubleshooting.
+
+\manualnote{This is release candidate documentation, not a certification
+of all engine and package combinations. Consult the compatibility
+chapter and the regression example for the remaining tests.}
+
+\tableofcontents
+\mainmatter
+
+% ==============================================================
+\chapter{Getting Started}\label{ch:getting-started}
+\section{Introduction}\label{ch:intro}
+\subsection{Design philosophy}
+MokiHolograph extends the standard \opt{book} class. It preserves familiar
+\LaTeX{} structure while offering a consistent visual identity and a
+small, explicit configuration interface. Language, typography, page
+layout, visual style, and bibliography settings are separate choices.
+For example, changing the theme does not alter theorem numbering, and
+selecting Chinese does not force a particular bibliography format.
+
+\subsection{Modular architecture}
+The class loads 17 internal style files. Use the public options and
+commands rather than loading these internal modules manually.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.33\linewidth}Y@{}}
+\toprule
+\textbf{Module suffix} & \textbf{Responsibility}\\
+\midrule
+language, localization, fonts & Engine-specific language support, translation dictionary, fonts\\
+layout, colors, headings, header & Page geometry, color registry, headings, headers and footers\\
+cover, metadata & Title page and PDF metadata\\
+navigation, references & Table of contents, hyperlinks, cross-references\\
+theorems, appendix & Mathematical environments and appendix numbering\\
+bibliography, index, glossary & Optional citations, references, index, abbreviations, symbols and terminology\\
+pagination & Opening pages, blank pages and page numbering\\
+\bottomrule
+\end{tabularx}
+\end{center}
+All suffixes refer to files named \opt{MokiHolograph-}\emph{suffix}\opt{.sty}.
+Standard commands such as \api{\chapter}, \api{\section}, \api{\label}
+and \api{\ref} remain the basis of document authoring.
+
+% ==============================================================
+\section{Installation}\label{ch:install}
+\index{installation}
+\subsection{Overleaf}
+\begin{enumerate}
+    \item Upload the complete project ZIP as a new project, or copy
+          the class and all 17 internal style files into your project.
+    \item Set the main document to your chosen \opt{.tex} file.
+    \item Choose XeLaTeX as a convenient starting point, particularly
+          for Chinese, Japanese, and Unicode mathematics.
+    \item Recompile, allowing additional passes for labels and lists.
+\end{enumerate}
+Keep the class and style files on the \LaTeX{} search path; in a simple
+project, place them beside the main document. Use a recent TeX Live
+distribution. The class declares a minimum kernel date of 2022/06/01,
+but availability of the modern interfaces and dependencies may require
+a newer installation.
+
+\subsection{Local compilation}
+A normal local workflow for \opt{main.tex} is:
+\begin{lstlisting}[language={}]
+latexmk -xelatex main.tex
+\end{lstlisting}
+Without Latexmk, repeat the selected engine as required for
+cross-references. For bibliographies and indexes, Biber and MakeIndex
+may also be needed.
+
+\subsection{Principal dependencies}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}Y@{}}
+\toprule
+\textbf{Feature} & \textbf{Key dependencies}\\
+\midrule
+Core & \opt{book}, \opt{iftex}, \opt{amsmath}, \opt{amsthm}, \opt{etoolbox}, \opt{geometry}, \opt{xcolor}, \opt{hyperref}, \opt{cleveref}\\
+Language and fonts & \opt{babel}, \opt{ctex}, \opt{zxjatype} or \opt{luatexja-fontspec}, \opt{fontspec}; installed fonts\\
+Decorative styles & \opt{ctexheading}, \opt{tikz}, \opt{graphicx}, \opt{tcolorbox}, \opt{fancyhdr}, \opt{tocloft} as needed\\
+Custom base size & \opt{fontsize}\\
+Bibliography & \opt{biblatex}, \opt{csquotes}, Biber; requested GB/T style files\\
+Index and lists & \opt{imakeidx}, MakeIndex; \opt{glossaries} and its dependencies\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Do not reload a package with conflicting options if the class has
+already loaded it.
+
+% ==============================================================
+\section{Quick Start}\label{ch:quick}
+\subsection{A complete first document}
+This example produces a title page, contents, numbered chapter,
+localized definition, cross-reference, and appendix.
+\begin{lstlisting}
+\documentclass[
+    a4paper, oneside,
+    lang=en,
+    theme=blue,
+    chapterstyle=geometric,
+    coverstyle=prism,
+    footerstyle=center,
+    chapteropen=any
+]{MokiHolograph}
+
+\mokibooksetup{
+    title={Numerical Methods},
+    subtitle={Lecture Notes},
+    author={Your Name},
+    version={v0.1},
+    date={\today}
+}
+\end{lstlisting}
+\Needspace{12\baselineskip}
+\noindent\textbf{Document body.} Append the following to the preamble:
+\begin{lstlisting}
+\begin{document}
+\maketitle
+\frontmatter
+\tableofcontents
+\mainmatter
+\chapter{Introduction}
+\section{Conservation laws}
+\begin{definition}\label{def:scalar}
+    A scalar quantity has no direction.
+\end{definition}
+See \cref{def:scalar}.
+
+\appendix
+\chapter{Additional material}
+\end{document}
+\end{lstlisting}
+\manualnote{If \opt{ctexheading} is missing, choose
+\opt{chapterstyle=classic}. If \opt{tcolorbox} is missing, choose
+\opt{theoremstyle=classic}.}
+
+\subsection{Recommended book structure}
+\index{front matter}\index{back matter}
+\begin{lstlisting}
+\begin{document}
+\maketitle
+\frontmatter
+\tableofcontents
+% Optional: lists of symbols and abbreviations
+
+\mainmatter
+\chapter{First chapter}
+% Main chapters
+
+\appendix
+\chapter{Supplementary material}
+\backmatter
+% Optional: bibliography, glossary, index
+\end{document}
+\end{lstlisting}
+Call \api{\frontmatter} before the table of contents and
+\api{\mainmatter} once before the numbered chapters. Call
+\api{\appendix} once before the appendix chapters, followed by
+\api{\backmatter} if needed. Omit unneeded phases instead of calling
+their transitions repeatedly.
+
+% ==============================================================
+\chapter{Configuration and Localization}\label{ch:configuration}
+\section{Class Options}\label{ch:options}
+\index{class options}
+\subsection{Syntax and defaults}
+The class accepts named options as \opt{key=value} entries:
+\begin{lstlisting}
+\documentclass[
+    lang=en, theme=forest,
+    fontsize=12.5pt, linespread=1.20
+]{MokiHolograph}
+\end{lstlisting}
+Unknown keys are forwarded to the underlying \opt{book} class.
+Standard options include \opt{a4paper}, \opt{11pt}, \opt{oneside},
+\opt{twoside}, \opt{openright} and \opt{openany}. The following
+tables list all 25 MokiHolograph keys. A dash in the default column
+denotes no explicit class override.
+
+\subsection{Language, typography and layout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}p{.18\linewidth}Y@{}}
+\toprule
+\textbf{Key} & \textbf{Default} & \textbf{Accepted values}\\
+\midrule
+\opt{lang} & \opt{en} & \opt{en}, \opt{cn}, \opt{fr}, \opt{de}, \opt{ja}\\
+\opt{theme} & \opt{blue} & \opt{blue}, \opt{forest}, \opt{mono}, \opt{wine}\\
+\opt{font} & \opt{default} & \opt{default}, \opt{palatino}, \opt{times}\\
+\opt{mathfont} & \opt{default} & \opt{default}, \opt{stix}, \opt{pagella}\\
+\opt{fontsize} & --- & Positive number ending in \opt{pt}, e.g. \opt{12.5pt}\\
+\opt{layout} & \opt{classic} & \opt{classic}, \opt{compact}, \opt{notes}\\
+\opt{linespread} & \opt{1.10} & Positive decimal, e.g. \opt{1.25}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For numeric input, write \opt{0.9} rather than \opt{.9}, and do not
+include units in \opt{linespread}. Supplying \opt{fontsize} loads the
+size override; otherwise the base book size applies.
+
+\subsection{Visual appearance}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}p{.17\linewidth}Y@{}}
+\toprule
+\textbf{Key} & \textbf{Default} & \textbf{Accepted values}\\
+\midrule
+\opt{chapterstyle} & \opt{fancy} & \opt{classic}, \opt{fancy}, \opt{geometric}\\
+\opt{theoremstyle} & \opt{boxed} & \opt{classic}, \opt{boxed}\\
+\opt{headerstyle} & \opt{fancy} & \opt{classic}, \opt{fancy}\\
+\opt{coverstyle} & \opt{geometric} & \opt{classic}, \opt{geometric}, \opt{prism}\\
+\opt{tocstyle} & \opt{modern} & \opt{classic}, \opt{modern}\\
+\opt{linkstyle} & \opt{colored} & \opt{colored}, \opt{hidden}\\
+\opt{footerstyle} & \opt{auto} & \opt{auto}, \opt{center}, \opt{outer}, \opt{inner}, \opt{none}\\
+\opt{chapterpagestyle} & \opt{plain} & \opt{plain}, \opt{normal}, \opt{empty}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Bibliography, optional lists and pagination}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}p{.17\linewidth}Y@{}}
+\toprule
+\textbf{Key} & \textbf{Default} & \textbf{Accepted values}\\
+\midrule
+\opt{bibstyle} & \opt{none} & \opt{none}, \opt{numeric}, \opt{numeric-comp}, \opt{numeric-super}, \opt{numeric-comp-super}, \opt{authoryear}, \opt{alphabetic}\\
+\opt{bibformat} & \opt{standard} & \opt{standard}, \opt{gb7714-2005}, \opt{gb7714-2015}, \opt{gb7714-2025}\\
+\opt{index} & \opt{false} & \opt{true}, \opt{false}\\
+\opt{glossary} & \opt{false} & \opt{true}, \opt{false}\\
+\opt{acronyms} & \opt{false} & \opt{true}, \opt{false}\\
+\opt{nomenclature} & \opt{false} & \opt{true}, \opt{false}\\
+\opt{chapteropen} & \opt{auto} & \opt{auto}, \opt{right}, \opt{any}\\
+\opt{blankpage} & \opt{normal} & \opt{normal}, \opt{empty}\\
+\opt{frontnumbering} & \opt{roman} & \opt{roman}, \opt{Roman}, \opt{arabic}\\
+\opt{mainnumbering} & \opt{arabic} & \opt{arabic}, \opt{roman}, \opt{Roman}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\manualnote{Only \opt{theme}, \opt{linespread}, and \opt{linkstyle}
+can also be changed by \api{\mokisetup} in the preamble.
+Other options must be selected in \api{\documentclass}.}
+
+% ==============================================================
+\section{Localization}\label{ch:lang}
+\index{localization}\index{language}
+\subsection{Selecting a language}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.13\linewidth}p{.22\linewidth}Y@{}}
+\toprule
+\textbf{Value} & \textbf{Language} & \textbf{Language support}\\
+\midrule
+\opt{en} & English & Babel (English)\\
+\opt{cn} & Simplified Chinese & CTeX and Fandol fonts; Unicode engine required\\
+\opt{fr} & French & Babel (French)\\
+\opt{de} & German & Babel (ngerman)\\
+\opt{ja} & Japanese & ZXjatype on XeLaTeX or LuaTeX-ja on LuaLaTeX, Harano Aji fonts, Japanese Babel\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For example, choose \opt{lang=cn} and XeLaTeX, or \opt{lang=ja}
+and a Unicode engine. This changes class-managed headings, theorem
+names, proofs, bibliography/list titles, and reference labels.
+Babel and CTeX provide further language-specific conventions.
+The class does not translate author-written prose, chapter titles,
+abstracts, or bibliographic entries. Language is selected at class load,
+not as a runtime language switch.
+
+\subsection{Translation dictionary}
+The command \api{\mokitranslate{key}} retrieves the active language's
+dictionary entry. If unavailable, the English entry is tried. If
+that is also absent, the key in square brackets is returned.
+\begin{lstlisting}
+\mokitranslate{theorem}
+\mokitranslate{scheme}
+\mokitranslate{bibliography}
+\end{lstlisting}
+Built-in keys:
+\begin{itemize}
+    \item Mathematical: \opt{theorem}, \opt{definition}, \opt{lemma},
+          \opt{corollary}, \opt{proposition}, \opt{example},
+          \opt{exercise}, \opt{remark}, \opt{proof}, \opt{solution},
+          \opt{assumption}, \opt{notation}, \opt{scheme}.
+    \item Structural: \opt{bibliography}, \opt{appendix}, \opt{index},
+          \opt{glossary}, \opt{acronyms}, \opt{nomenclature}.
+\end{itemize}
+A dictionary entry is a name, not an environment declaration.
+For example, the key \opt{scheme} provides the localized name
+Numerical Scheme, but the corresponding environment must be created
+through the public theorem interface.
+
+\subsection{Registering translations}
+Use the preamble to set a new translation or modify the dictionary.
+\begin{lstlisting}
+\mokisettranslation{en}{algorithm}{Algorithm}
+\mokisettranslation{fr}{algorithm}{Algorithme}
+
+\mokinewtheorem[style=definition,numbering=chapter]
+    {myalgorithm}{\mokitranslate{algorithm}}
+\end{lstlisting}
+Custom labels may also require \api{\crefname} and \api{\Crefname},
+which are separate from the dictionary. Some names, including the
+bibliography title, are captured during class initialization. To
+override that title, use the title option of
+\api{\mokiprintbibliography}.
+
+% ==============================================================
+\chapter{Page Design}\label{ch:design}
+\section{Themes and color palette}
+\index{theme}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{.13\linewidth}p{.25\linewidth}p{.22\linewidth}Y@{}}
+\toprule
+& \textbf{Theme} & \textbf{HTML} & \textbf{Character}\\
+\midrule
+\swatch{blue} & \opt{blue} & \opt{345775} & Muted blue\\
+\swatch{forest} & \opt{forest} & \opt{315C49} & Deep green\\
+\swatch{mono} & \opt{mono} & \opt{383838} & Charcoal\\
+\swatch{wine} & \opt{wine} & \opt{79394A} & Burgundy\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Active palette names are \opt{mokiaccent}, \opt{mokidark},
+\opt{mokilight}, \opt{mokiline}, and \opt{mokitext}. Use them in
+TikZ drawings, tables, and text.
+\begin{lstlisting}
+\accenttext{Highlighted phrase}
+\textcolor{mokidark}{Dark accent}
+\end{lstlisting}
+For example, \accenttext{this text uses the main accent color}.
+Register custom themes as described in Section~\ref{ch:advanced}.
+
+\section{Fonts and geometry}
+\index{fonts}\index{layout}
+The \opt{font} option sets Latin text fonts: \opt{palatino} selects
+TeX Gyre Pagella; \opt{times} selects TeX Gyre Termes;
+\opt{default} retains the default arrangement (Latin Modern under
+pdfLaTeX). The \opt{mathfont} option is independent:
+\opt{stix} selects STIX Two Math; \opt{pagella} selects TeX Gyre
+Pagella Math. Both require a Unicode engine and installed OpenType
+fonts. Default mathematics uses traditional math support.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.19\linewidth}rrrrY@{}}
+\toprule
+\textbf{Layout} & \textbf{In.} & \textbf{Out.} & \textbf{Top} & \textbf{Bot.} & \textbf{Use}\\
+\midrule
+\opt{classic} & 30 & 25 & 25 & 28 & Books\\
+\opt{compact} & 18 & 18 & 18 & 20 & Dense notes\\
+\opt{notes} & 25 & 40 & 25 & 28 & Margin notes\\
+\bottomrule
+\end{tabularx}
+\end{center}
+All dimensions are in millimetres before manual geometry overrides.
+The notes layout has a 30 mm margin-note width and 4 mm separation.
+Fancy headers add a head height of 18 pt, head separation of 12 pt,
+and foot skip of 28 pt.
+
+\section{Covers and book metadata}
+\index{cover}\index{metadata}
+\begin{itemize}
+    \item \opt{classic}: the original book title page.
+    \item \opt{geometric}: an accent band and lower triangular decoration.
+    \item \opt{prism}: layered prisms, as used on this manual's cover.
+\end{itemize}
+Custom covers restore body geometry after \api{\maketitle}.
+Set metadata in the preamble:
+\begin{lstlisting}
+\mokibooksetup{
+    title={Computational Fluid Dynamics},
+    subtitle={Theory and Applications},
+    author={Your Name},
+    institute={Your University},
+    version={v0.1},
+    date={\today},
+    coverimage={figures/cover.png},
+    subject={Numerical fluid mechanics},
+    keywords={CFD, FVM, SPH},
+    pdf-title={Computational Fluid Dynamics},
+    pdf-author={Your Name}
+}
+\end{lstlisting}
+The optional image preserves its aspect ratio and is limited to 85\%
+of the cover text width horizontally and 25\% vertically. A missing
+image generates a warning. The classic cover does not display all
+custom fields. The last four keys set PDF metadata. Other interfaces:
+\api{\title}, \api{\author}, \api{\date}, \api{\mokisubtitle},
+\api{\mokiinstitute}, \api{\mokiversion}, \api{\mokicoverimage}.
+
+\section{Chapter headings and navigation}
+\index{chapter style}\index{table of contents}
+Choose \opt{classic} for ordinary book headings, \opt{fancy} for a
+colored horizontal rule, or \opt{geometric} for the layered polygon
+bar and custom section typography, as illustrated by the chapter headings in this guide.
+
+Modern contents use colored chapter entries; classic contents retain
+the book style. Colored hyperlinks use the theme palette. Hidden links
+remain clickable without link decoration.
+
+\section{Headers, footers and chapter opening}
+\index{footer}\index{pagination}\index{blank page}
+In the fancy style, \opt{footerstyle=auto} places ordinary page numbers
+on the outer edge and centers them on plain chapter-opening pages.
+In classic mode, auto retains ordinary book behavior.
+Use \opt{center}, \opt{outer}, or \opt{inner} to relocate the page
+number. In one-sided documents outer means right and inner means left.
+The \opt{none} option removes footer content; with the classic header,
+ordinary running header page numbers may remain.
+
+\opt{chapterpagestyle=plain} selects the dedicated plain style;
+\opt{normal} selects the running header/footer, and \opt{empty} hides
+both at chapter openings.
+\begin{lstlisting}
+\documentclass[twoside,headerstyle=fancy,
+    footerstyle=center,chapterpagestyle=plain,
+    chapteropen=any]{MokiHolograph}
+\end{lstlisting}
+The \opt{chapteropen=auto} setting follows the base book behavior;
+\opt{right} requests right-page openings in two-sided documents;
+\opt{any} permits the next available page and replaces double-page
+clearing with ordinary page clearing.
+With double-page opening, \opt{blankpage=empty} hides page furniture
+on inserted blank pages, but does not remove the pages.
+
+Numbering: \opt{roman} (i, ii, iii), \opt{Roman} (I, II, III),
+and \opt{arabic} (1, 2, 3). Main matter resets to 1 only if the
+styles differ or \api{\frontmatter} was not previously used.
+
+% ==============================================================
+\chapter{Writing Scientific Documents}\label{ch:scientific}
+\section{Mathematical Environments}\label{ch:math}
+\index{theorem}
+\subsection{Built-in environments}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}Y@{}}
+\toprule
+\textbf{Environment} & \textbf{Counter and appearance}\\
+\midrule
+\opt{theorem}, \opt{lemma}, \opt{proposition}, \opt{corollary}
+    & Shared theorem counter, reset by chapter; plain theorem text\\
+\opt{definition} & Shares theorem counter; definition text\\
+\opt{example} & Independent chapter-based counter\\
+\opt{exercise} & Independent chapter-based counter\\
+\opt{remark} & Unnumbered\\
+\opt{proof} & Standard proof environment, localized heading\\
+\bottomrule
+\end{tabularx}
+\end{center}
+All names follow the relevant localization settings. With
+\opt{theoremstyle=boxed}, theorems use tinted frames, definitions an
+accent rule, and examples/exercises a neutral panel. Remarks and proofs
+retain their ordinary presentation.
+
+\subsection{Source and rendered examples}
+The following source creates a definition, theorem and proof. Labels
+remain ordinary \LaTeX{} labels, so equations and theorems can be
+referenced throughout the document.
+\begin{lstlisting}
+\begin{definition}\label{def:div}
+A vector field is divergence free if
+\begin{equation}\label{eq:div}
+    \nabla\cdot\mathbf{u}=0.
+\end{equation}
+\end{definition}
+\begin{theorem}\label{thm:constant}
+Every constant vector field is divergence free.
+\end{theorem}
+\begin{proof}
+All first spatial derivatives vanish.
+\end{proof}
+\end{lstlisting}
+\Needspace{12\baselineskip}
+\noindent\textcolor{mokiaccent}{\sffamily\bfseries Rendered result}\par
+\begin{definition}\label{def:div}
+A vector field is divergence free if
+\begin{equation}\label{eq:div}
+    \nabla\cdot\mathbf{u}=0.
+\end{equation}
+\end{definition}
+\begin{theorem}\label{thm:constant}
+Every constant vector field is divergence free.
+\end{theorem}
+\begin{proof}
+All first spatial derivatives of a constant vector field vanish, so
+\cref{eq:div} is satisfied.
+\end{proof}
+\begin{remark}
+The theorem and definition share a counter. The proof is not numbered.
+\end{remark}
+
+\subsection{Creating custom environments}
+\index{custom theorem}\index{numerical scheme}
+Declare the environment in the preamble:
+\begin{lstlisting}
+\mokinewtheorem[style=definition,numbering=chapter]
+    {assumption}{\mokitranslate{assumption}}
+\mokinewtheorem[style=example,numbering=chapter]
+    {scheme}{\mokitranslate{scheme}}
+\end{lstlisting}
+The signature is
+\api{\mokinewtheorem[options]{environment}{display name}}.
+The environment name must be unique.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}p{.18\linewidth}Y@{}}
+\toprule
+\textbf{Key} & \textbf{Default} & \textbf{Choices}\\
+\midrule
+\opt{style} & \opt{theorem} & \opt{theorem}, \opt{definition}, \opt{example}\\
+\opt{numbering} & \opt{shared} & \opt{shared}: theorem counter; \opt{chapter}: independent chapter counter; \opt{none}: unnumbered\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{lstlisting}
+\begin{scheme}\label{sch:euler}
+    \[
+        u^{n+1}=u^n+\Delta t F(u^n).
+    \]
+\end{scheme}
+\end{lstlisting}
+\begin{assumption}\label{ass:density}
+Density is constant.
+\end{assumption}
+\begin{scheme}\label{sch:euler}
+The forward Euler update is
+\[
+    u^{n+1}=u^n+\Delta t F(u^n).
+\]
+\end{scheme}
+References to \cref{ass:density,sch:euler} use the registered
+names. For newly created types, set Cleveref names explicitly if
+needed.
+
+% ==============================================================
+\Needspace{9\baselineskip}
+\section{Bibliography and Cross-references}\label{ch:bib}
+\index{bibliography}\index{citations}
+\subsection{Enabling the bibliography}
+The default \opt{bibstyle=none} does not load the class bibliography
+system. To enable it, choose a citation style in the class options,
+attach a database in the preamble, and print the list after the body.
+\begin{lstlisting}
+\documentclass[
+    lang=en,
+    bibstyle=numeric-comp-super,
+    bibformat=standard
+]{MokiHolograph}
+\addbibresource{references.bib}
+\begin{document}
+\cite{nocedal2006}
+\mokiprintbibliography
+\end{document}
+\end{lstlisting}
+The print command accepts optional BibLaTeX settings, for example
+\api{\mokiprintbibliography[title={Selected References}]}.
+Its default heading is localized and included in the contents.
+
+\subsection{Citation styles}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.35\linewidth}Y@{}}
+\toprule
+\textbf{Citation style} & \textbf{Typical in-text result}\\
+\midrule
+\opt{none} & Class bibliography disabled\\
+\opt{numeric} & Bracketed numbers: [1, 2, 3]\\
+\opt{numeric-comp} & Compressed numbers: [1--3]\\
+\opt{numeric-super} & Superscript numbers: \textsuperscript{[1, 2, 3]}\\
+\opt{numeric-comp-super} & Superscript compressed numbers: \textsuperscript{[1--3]}\\
+\opt{authoryear} & Author and year\\
+\opt{alphabetic} & Alphabetic labels\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Examples are illustrative; exact spacing and compression depend on
+BibLaTeX and the cited entries. The two superscript options redefine
+\api{\cite} using \api{\upcite}, which wraps \api{\parencite}.
+The release candidate supports optional notes in that wrapper.
+\begin{lstlisting}
+\cite{nocedal2006}
+\cite{nocedal2006,bendsoe1988}
+\cite[12]{nocedal2006}
+\cite[see][12]{nocedal2006}
+\upcite{nocedal2006}
+\parencite{nocedal2006}
+\end{lstlisting}
+The last command is not automatically made superscript by the class.
+
+\subsection{Reference-list formats}
+\index{GB/T 7714}
+The \opt{bibformat} option is independent of the numerical citation
+style and the document language.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}Y@{}}
+\toprule
+\textbf{Format} & \textbf{Class settings}\\
+\midrule
+\opt{standard} & Standard numeric BibLaTeX style; DOI enabled\\
+\opt{gb7714-2005} & GB/T 7714-2005; uppercase name setting; DOI disabled\\
+\opt{gb7714-2015} & GB/T 7714-2015; uppercase name setting; DOI enabled\\
+\opt{gb7714-2025} & GB/T 7714-2025; lowercase name setting; DOI enabled\\
+\bottomrule
+\end{tabularx}
+\end{center}
+These are the package options passed by version 0.1, not a complete
+comparison of the standards. The GB/T formats require their installed
+style files. For \opt{authoryear} and \opt{alphabetic}, the class
+uses the standard style instead of the GB/T format.
+BibLaTeX is configured with \opt{backend=biber}, \opt{natbib=true},
+\opt{url=true}, and \opt{isbn=false}.
+
+\Needspace{9\baselineskip}
+\subsection{Database and compilation}
+\begin{lstlisting}[language={}]
+@book{nocedal2006,
+  author    = {Nocedal, Jorge and Wright, Stephen J.},
+  title     = {Numerical Optimization},
+  edition   = {2},
+  year      = {2006},
+  publisher = {Springer},
+  doi       = {10.1007/978-0-387-40065-5}
+}
+\end{lstlisting}
+A typical manual compilation sequence:
+\begin{lstlisting}[language={}]
+xelatex main.tex
+biber main
+xelatex main.tex
+xelatex main.tex
+\end{lstlisting}
+Overleaf normally coordinates these processors. After changing
+styles or databases, a clean recompilation may be necessary.
+The base bibliography language is English for Chinese and Japanese,
+and French or German for the corresponding European modes.
+The reference-list title is localized separately.
+
+\subsection{Intelligent cross-references}
+\index{cross-reference}\index{appendix}
+Hyperref and Cleveref are loaded by the class. Label chapter/section
+headings, figures and tables after their captions, and numbered
+mathematical environments inside the environment.
+\begin{lstlisting}
+\begin{equation}\label{eq:mass}
+    \nabla\cdot\mathbf{u}=0
+\end{equation}
+As shown in \cref{eq:mass}, ...
+\Cref{eq:mass} describes ...
+\end{lstlisting}
+The standard \api{\ref} returns the number; \api{\cref} and
+\api{\Cref} add a reference-type name. Live examples:
+\cref{def:div,eq:div,thm:constant,ass:density,sch:euler}.
+For a newly created environment, register singular and plural names
+in the preamble if necessary:
+\begin{lstlisting}
+\crefname{myalgorithm}{algorithm}{algorithms}
+\Crefname{myalgorithm}{Algorithm}{Algorithms}
+\end{lstlisting}
+For appendices, use a single \api{\appendix} transition followed by
+ordinary chapters and sections. The class sets localized appendix
+names and cross-reference aliases.
+
+% ==============================================================
+\section{Glossary and Index}\label{ch:lists}
+\index{glossary}\index{acronyms}\index{nomenclature}\index{index}
+\subsection{Activating optional lists}
+All four systems are independently disabled by default.
+\begin{lstlisting}
+\documentclass[
+    glossary=true,
+    acronyms=true,
+    nomenclature=true,
+    index=true
+]{MokiHolograph}
+\end{lstlisting}
+The first three use the NoIdx mechanism of \opt{glossaries}.
+No separate \opt{makeglossaries} run is needed. The index uses
+\opt{imakeidx} and MakeIndex. Compilation may require multiple passes.
+
+\subsection{Glossary of terms}
+Declare entries in the preamble. Use them in the body and print the
+list after entries have been used, or let subsequent passes populate
+a front-matter list.
+\begin{lstlisting}
+\newglossaryentry{topology}{
+    name={topology optimization},
+    description={Optimization of material distribution}
+}
+% In the document:
+\gls{topology}
+\mokiprintglossary
+\end{lstlisting}
+Only recorded entries normally appear. The underlying \api{\glsadd}
+command records a term without printing it in prose.
+The print wrapper accepts optional glossary print settings.
+
+\subsection{Abbreviations}
+\begin{lstlisting}
+\newacronym{cfd}{CFD}{Computational Fluid Dynamics}
+\newacronym{fem}{FEM}{Finite Element Method}
+% In the document:
+\gls{cfd}; \gls{cfd}
+\mokiprintacronyms
+\end{lstlisting}
+The first ordinary use displays the expanded name with its
+abbreviation; later uses show the abbreviated form. Standard
+glossaries commands support plural forms and first-use handling.
+
+\subsection{Nomenclature and symbols}
+\begin{lstlisting}
+\mokinewsymbol{rho}{\rho}{Density, $\mathrm{kg/m^3}$}
+\mokinewsymbol{mu}{\mu}{Dynamic viscosity, $\mathrm{Pa\cdot s}$}
+% In the document:
+\mokiprintnomenclature
+\end{lstlisting}
+Arguments: a unique label, a symbol (math mode is supplied internally),
+and a description. The intended behavior is to list every declared
+symbol, including unused ones, using the long-list style without page
+numbers. The release candidate moves symbol registration away from
+the list heading to avoid an unintended empty page. This still needs
+verification in a complete glossaries environment.
+
+\subsection{Index}
+Enable \opt{index=true}, add index terms where they occur, and print
+the index after the main chapters and appendices.
+\begin{lstlisting}
+% In the main text:
+\index{topology optimization}
+\index{numerical methods!finite volume}
+% After the main content:
+\backmatter
+\mokiprintindex
+\end{lstlisting}
+The class sets a two-column index included in the contents. If
+automatic processing is unavailable, run \opt{makeindex main.idx}
+and rerun \LaTeX. Do not print the index before its indexed content.
+
+% ==============================================================
+\chapter{Customization and Maintenance}\label{ch:maintenance}
+\section{Advanced Customization}\label{ch:advanced}
+\index{custom theme}\index{configuration}
+\subsection{Preamble configuration}
+Only three keys are supported by \api{\mokisetup} in version 0.1:
+\begin{lstlisting}
+\mokisetup{
+    theme=wine,
+    linespread=1.25,
+    linkstyle=hidden
+}
+\end{lstlisting}
+Call this command in the preamble. Language, fonts, bibliography
+and other class-level options cannot be changed with this interface.
+
+\subsection{Registering a custom theme}
+\begin{lstlisting}
+\mokidefinetheme{holograph}{514782}
+\mokisetup{theme=holograph}
+\end{lstlisting}
+The name must begin with a lowercase letter, and can contain lowercase
+letters, digits, or hyphens. The HTML color must be six hexadecimal
+digits without a leading hash. Names must be unique. A registered
+theme generates the same palette roles as the built-in themes.
+Because registration happens after class loading, use
+\api{\mokisetup} rather than passing the new theme as an initial class
+option.
+
+\Needspace{9\baselineskip}
+\subsection{Public command reference}
+Optional-system commands require activation. Package commands such as
+\api{\geometry}, \api{\hypersetup}, and \api{\crefname} also remain available.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.43\linewidth}Y@{}}
+\toprule
+\textbf{Command} & \textbf{Purpose}\\
+\midrule
+\api{\mokisetup{keys}} & Apply supported configuration\\
+\api{\mokidefinetheme{name}{hex}} & Register a custom theme\\
+\api{\mokibooksetup{keys}} & Configure book and PDF metadata\\
+\api{\mokishowconfig} & Show current settings in the log\\
+\api{\accenttext{text}} & Accent-colored text\\
+\api{\mokitranslate{key}} & Retrieve a localized name\\
+\api{\mokisettranslation} & Set language, key, and value\\
+\api{\mokinewtheorem} & Create a theorem; options, environment, display name\\
+\api{\mokiprintbibliography} & Print references (optional settings)\\
+\api{\upcite{keys}} & Superscript citation (optional notes)\\
+\api{\mokiprintglossary} & Print glossary (optional settings)\\
+\api{\mokiprintacronyms} & Print acronyms (optional settings)\\
+\api{\mokinewsymbol} & Register label, symbol, and description\\
+\api{\mokiprintnomenclature} & Print nomenclature (optional settings)\\
+\api{\mokiprintindex} & Print index\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+
+% ==============================================================
+\section{Compatibility and Troubleshooting}\label{ch:trouble}
+\index{compatibility}\index{troubleshooting}
+\subsection{Engine compatibility}
+The following summarizes the Step 34 audit. A basic pass means that
+a reduced English configuration compiled successfully in two passes,
+not that every style and optional feature was verified.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}YYY@{}}
+\toprule
+\textbf{Language} & \textbf{pdfLaTeX} & \textbf{XeLaTeX} & \textbf{LuaLaTeX}\\
+\midrule
+English & Basic pass & Basic pass & Pending\\
+Chinese & Rejected by design & Pending & Pending\\
+French & Pending & Pending & Pending\\
+German & Pending & Pending & Pending\\
+Japanese & Rejected by design & Pending & Pending\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The local audit lacked several dependencies, including CTeX,
+Japanese typesetting packages, Lua font support, and the full
+bibliography and glossary stack. The Chinese and Japanese modes,
+as well as the STIX and Pagella math options, require the appropriate
+Unicode engine. Missing external dependencies are distinct from
+errors in the class itself.
+
+\subsection{Common problems}
+\begin{description}
+    \item[Missing package.] Install the reported file or font; check
+    the selected engine and TeX Live version.
+    \item[Unknown option.] Check the exact spelling in
+    Section~\ref{ch:options}. Register custom themes before selection.
+    \item[Undefined citation.] Check database, keys and Biber.
+    \item[Undefined reference.] Check label existence, uniqueness
+    and numbering, then recompile.
+    \item[Blank page.] Choose \opt{chapteropen=any} to avoid right-page
+    openings. The \opt{blankpage=empty} option hides page furniture only.
+    \item[Page numbering.] Place \api{\frontmatter} before contents,
+    and \api{\mainmatter} before chapters. Use \opt{footerstyle=center}
+    for centered footers.
+    \item[Empty list.] Check activation, entries, usage and required
+    processors.
+\end{description}
+
+\subsection{Configuration diagnostics}
+\begin{lstlisting}
+\mokishowconfig
+\end{lstlisting}
+For bug reports, record the compiler, TeX Live version, settings,
+and first error. Test one feature at a time with the regression file
+\opt{test-regression.tex}.
+
+% ==============================================================
+\section{Version History}\label{ch:history}
+\subsection{Version 0.1 -- release candidate}
+The initial class design began in December 2026. Version 0.1 includes:
+\begin{itemize}
+    \item Five document language choices.
+    \item Configurable themes, fonts, layouts, covers, chapter headings,
+    headers and footers.
+    \item Localized mathematical environments, a custom theorem
+    generator, cross-references and appendix aliases.
+    \item Independent numerical citation and bibliography formats, plus
+    author--year and alphabetic citation styles.
+    \item Optional glossary, abbreviation list, nomenclature and index,
+    as well as front/main page numbering controls.
+    \item Preamble configuration interfaces, diagnostics and a
+    regression-test document.
+\end{itemize}
+Step 34 introduced adjustments to symbol registration and optional-note
+handling for superscript citations, alongside a language diagnostic
+correction and corrected test-document order. Step 35 adds this
+English user manual, now organized as a practical reference guide.
+
+Full engine and optional-system testing, distribution conventions,
+and a final license declaration should be completed before a stable
+public release.
+
+\medskip
+\noindent\textbf{Maintainer:} Baochen Xu.
+
+\backmatter
+\mokiprintindex
+\end{document}

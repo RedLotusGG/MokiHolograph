@@ -1,0 +1,228 @@
+\documentclass[
+    lang=cn,
+    font=times,
+    mathfont=default,
+    layout=classic,
+    chapterstyle=geometric,
+    theoremstyle=classic,
+    headerstyle=fancy,
+    coverstyle=prism,
+    tocstyle=modern,
+    linkstyle=colored,
+    fontsize=10pt,
+    bibstyle=numeric-comp-super,
+    bibformat=gb7714-2015,
+    footerstyle=center,
+    chapterpagestyle=normal,
+    index=true,
+    glossary=true,
+    acronyms=true,
+    nomenclature=true,
+    chapteropen=any,
+    frontnumbering=Roman,
+    mainnumbering=arabic
+]{MokiHolograph}
+
+\mokibooksetup{
+    title={MokiHolograph},
+    subtitle={Compatibility Test},
+    author={Baochen Xu},
+    version={v0.1},
+    date={\today},
+    subject={LaTeX Book Class},
+    keywords={LaTeX, MokiHolograph, Typography}
+}
+
+\mokidefinetheme{holograph}{514782}
+
+\mokisetup{
+    theme=holograph,
+    linespread=1.25,
+}
+
+\mokinewtheorem[
+    style=definition,
+    numbering=chapter
+]{assumption}{\mokitranslate{assumption}}
+
+\mokinewtheorem[
+    style=example,
+    numbering=chapter
+]{scheme}{\mokitranslate{scheme}}
+
+\addbibresource{references.bib}
+
+\mokishowconfig % show all current parameters in the log
+
+\newglossaryentry{topology}{
+    name={拓扑优化},
+    sort={topology optimization},
+    description={在给定约束条件下优化设计域内材料空间分布的方法}
+}
+
+\newacronym{cfd}{CFD}{Computational Fluid Dynamics}
+
+\newacronym{fem}{FEM}{Finite Element Method}
+
+\newacronym{sph}{SPH}{Smoothed Particle Hydrodynamics}
+
+\mokinewsymbol{rho}{\rho}
+    {流体密度，$\mathrm{kg/m^3}$}
+
+\mokinewsymbol{mu}{\mu}
+    {动力黏度，$\mathrm{Pa\cdot s}$}
+
+\mokinewsymbol{Re}{\mathrm{Re}}
+    {雷诺数，无量纲}
+
+\mokinewsymbol{u}{\mathbf{u}}
+    {速度矢量，$\mathrm{m/s}$}
+
+
+\begin{document}
+
+\maketitle
+
+\frontmatter
+\tableofcontents
+\mokiprintnomenclature
+\mokiprintacronyms
+\mokiprintglossary
+
+\mainmatter
+
+\chapter{Introduction}
+
+\gls{topology}是一种重要的优化方法。
+\index{topology optimization@拓扑优化}
+
+\gls{cfd} 广泛应用于流体力学研究。
+
+常见的数值方法包括 \gls{fem} 和 \gls{sph}。
+
+近年来，\gls{cfd} 得到了广泛发展。
+
+\chapter{Compatibility Test}
+
+\section{Language Test}
+
+\MokiStringCase \MokiLang
+{
+    {en}{This document tests English typesetting.}
+    {cn}{本文档用于测试中文排版。}
+    {fr}{Ce document teste la composition française.}
+    {de}{Dieses Dokument prüft den deutschen Schriftsatz.}
+    {ja}{この文書は日本語組版を確認するためのものです。}
+}
+{Unknown language.}
+
+\section{Mathematics Test}
+
+\begin{equation}
+    \frac{\partial \rho}{\partial t}
+    +\nabla\cdot(\rho\mathbf{u})=0
+    \label{eq:continuity}
+\end{equation}
+
+\section{Theorem Test}
+
+\begin{theorem}
+    \label{thm:test}
+    Let $f(x)=x^2$.
+\end{theorem}
+
+\begin{proof}
+    Since $f'(x)=2x$, the result follows.
+\end{proof}
+
+\begin{definition}
+    A scalar quantity is described by its magnitude.
+\end{definition}
+
+\begin{example}
+    Consider a two-dimensional fluid domain.
+\end{example}
+
+\begin{exercise}
+    Derive the continuity equation.
+\end{exercise}
+
+\section{Cross-reference Test}
+
+Equation~\eqref{eq:continuity}.
+
+Theorem~\ref{thm:test}.
+
+\section{Figure and Table Test}
+
+\begin{figure}[htbp]
+    \centering
+    \rule{0.6\linewidth}{30mm}
+    \caption{Test figure}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Test table}
+    \begin{tabular}{ccc}
+        \hline
+        A & B & C \\
+        \hline
+        1 & 2 & 3 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{assumption}[Incompressible Flow]
+    The fluid density is constant.
+\end{assumption}
+
+\begin{scheme}[Explicit Euler Method]
+    \begin{equation}
+        u^{n+1}=u^n+\Delta t F(u^n).
+    \end{equation}
+\end{scheme}
+
+\begin{scheme}\label{sch:central}
+    The second-order central difference scheme:
+    \begin{equation}\label{eq:cds}
+        f'_i \approx
+        \frac{f_{i+1}-f_{i-1}}{2\Delta x}.
+    \end{equation}
+\end{scheme}
+
+\Cref{sch:central}
+
+\Cref{eq:cds}
+
+\chapter{Numerical Optimization}
+
+数值最优化方法参见文献\cite{nocedal2006}。
+
+关于传热问题的数值求解，参见文献\cite{tao2001}。
+
+相关研究可参考上述文献相关研究见文献\cite{nocedal2006,tao2001,bendsoe1988}。
+
+\mokiprintbibliography
+
+\appendix
+
+\chapter{Additional Derivations}
+\label{app:derivation}
+
+\section{Governing Equations}
+
+\begin{equation}
+    \nabla\cdot\mathbf{u}=0
+    \label{eq:appendix}
+\end{equation}
+
+\chapter{Supplementary Materials}
+\label{app:materials}
+
+See \cref{app:derivation} and \cref{eq:appendix}.
+
+\backmatter
+\mokiprintindex
+
+\end{document}

@@ -1,0 +1,35 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+% This work is distributed under the LaTeX Project Public License,
+% version 1.3c. See LICENSE and manifest.txt in the project root.
+% Maintenance status: maintained. Current Maintainer: Moki.
+%
+% Compile from the project root, or select examples/minimal.tex
+% as the main document in Overleaf. XeLaTeX is recommended.
+
+\documentclass[oneside,chapteropen=any]{MokiHolograph}
+
+\mokibooksetup{
+    title={Numerical Methods},
+    author={Moki},
+    date={\today}
+}
+
+\begin{document}
+
+\maketitle
+\frontmatter
+\tableofcontents
+
+\mainmatter
+\chapter{Introduction}
+\section{Basic concepts}
+
+\begin{definition}\label{def:scalar}
+A scalar quantity is described by a single numerical value.
+\end{definition}
+
+The concept in \cref{def:scalar} is useful when describing physical quantities
+such as temperature and pressure.
+
+\end{document}

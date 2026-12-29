@@ -1,0 +1,180 @@
+% MokiHolograph v0.1 -- configurable regression test.
+% Set this file as the main document in Overleaf.
+% Change lang, bibliography settings, or the switches below.
+% Use XeLaTeX/LuaLaTeX with cn or ja; pdfLaTeX is allowed for en/fr/de.
+\documentclass[
+    a4paper,twoside,
+    lang=ja,
+    font=default,
+    mathfont=default,
+    theme=blue,
+    layout=compact,
+    fontsize=12pt,
+    chapterstyle=geometric,
+    theoremstyle=boxed,
+    headerstyle=fancy,
+    coverstyle=prism,
+    tocstyle=modern,
+    linkstyle=colored,
+    bibstyle=numeric-comp-super,
+    bibformat=standard,
+    footerstyle=center,
+    chapterpagestyle=plain,
+    index=true,
+    glossary=true,
+    acronyms=true,
+    nomenclature=true,
+    chapteropen=any,
+    blankpage=empty,
+    frontnumbering=Roman,
+    mainnumbering=arabic
+]{MokiHolograph}
+
+\mokibooksetup{
+    title={MokiHolograph Regression Test},
+    subtitle={Version 0.1},
+    author={Baochen Xu},
+    subject={Compatibility testing},
+    keywords={LaTeX, regression, MokiHolograph}
+}
+\mokidefinetheme{regression}{514782}
+\mokisetup{theme=regression,linespread=1.15,linkstyle=colored}
+\mokishowconfig
+
+\MokiStringCase \MokiLang
+{
+    {en}{\newcommand{\AuditLanguageText}{The continuity equation describes conservation of mass.}}
+    {cn}{\newcommand{\AuditLanguageText}{连续性方程描述质量守恒。}}
+    {fr}{\newcommand{\AuditLanguageText}{L'équation de continuité décrit la conservation de la masse.}}
+    {de}{\newcommand{\AuditLanguageText}{Die Kontinuitätsgleichung beschreibt die Massenerhaltung.}}
+    {ja}{\newcommand{\AuditLanguageText}{連続の式は質量保存則を表す。}}
+}
+{}
+
+\mokinewtheorem[style=definition,numbering=chapter]
+    {assumption}{\mokitranslate{assumption}}
+\mokinewtheorem[style=example,numbering=chapter]
+    {scheme}{\mokitranslate{scheme}}
+
+\ifcsname mokiprintbibliography\endcsname
+    \addbibresource{references.bib}
+\fi
+\ifcsname mokiprintglossary\endcsname
+    \newglossaryentry{topology}{
+        name={topology optimization},
+        sort={topology optimization},
+        description={Optimization of material distribution}
+    }
+\fi
+\ifcsname mokiprintacronyms\endcsname
+    \newacronym{cfd}{CFD}{Computational Fluid Dynamics}
+    \newacronym{fem}{FEM}{Finite Element Method}
+\fi
+\ifcsname mokiprintnomenclature\endcsname
+    \mokinewsymbol{rho}{\rho}{Density, $\mathrm{kg/m^3}$}
+    \mokinewsymbol{mu}{\mu}{Dynamic viscosity, $\mathrm{Pa\cdot s}$}
+\fi
+
+\begin{document}
+\maketitle
+
+\frontmatter
+\tableofcontents
+\ifcsname mokiprintnomenclature\endcsname
+    \mokiprintnomenclature
+\fi
+\ifcsname mokiprintacronyms\endcsname
+    \mokiprintacronyms
+\fi
+\ifcsname mokiprintglossary\endcsname
+    \mokiprintglossary
+\fi
+
+\mainmatter
+\chapter{Introduction}
+\AuditLanguageText
+
+\ifcsname mokiprintglossary\endcsname
+    \gls{topology}.
+\fi
+\ifcsname mokiprintacronyms\endcsname
+    \gls{cfd} and \gls{fem}. Later: \gls{cfd}.
+\fi
+\ifcsname mokiprintindex\endcsname
+    \index{topology optimization}
+\fi
+
+\section{Governing equations}
+\begin{equation}
+    \nabla\cdot\mathbf{u}=0
+    \label{eq:continuity}
+\end{equation}
+
+\begin{theorem}\label{thm:a}
+    A divergence-free field satisfies the continuity equation.
+\end{theorem}
+\begin{lemma}\label{lem:a}
+    A constant field has zero divergence.
+\end{lemma}
+\begin{definition}
+    A scalar quantity is described by its magnitude.
+\end{definition}
+\begin{assumption}\label{ass:a}
+    Density is constant.
+\end{assumption}
+\begin{scheme}\label{sch:a}
+    The forward Euler update is $u^{n+1}=u^n+\Delta t F(u^n)$.
+\end{scheme}
+\begin{proof}
+    A constant field has zero spatial derivatives.
+\end{proof}
+
+\Cref{eq:continuity,thm:a,lem:a,ass:a,sch:a}.
+
+\begin{figure}[htbp]
+    \centering
+    \rule{.6\linewidth}{25mm}
+    \caption{Test figure}\label{fig:a}
+\end{figure}
+\begin{table}[htbp]
+    \centering
+    \caption{Test table}\label{tab:a}
+    \begin{tabular}{cc}
+        \hline
+        A & B \\
+        \hline
+        1 & 2 \\
+        \hline
+    \end{tabular}
+\end{table}
+\Cref{fig:a,tab:a}.
+
+\chapter{Numerical methods}
+\ifcsname mokiprintbibliography\endcsname
+    Single reference\cite{nocedal2006}.
+    Two references\cite{nocedal2006,bendsoe1988}.
+    Postnote\cite[12]{nocedal2006}.
+    Prenote and postnote\cite[see][12]{nocedal2006}.
+    \MokiStringCase \MokiLang
+    {
+        {cn}{Chinese reference\cite{tao2001}. Multiple references\cite{nocedal2006,bendsoe1988,tao2001}.}
+    }
+    {}
+\fi
+
+\appendix
+\chapter{Supplementary derivation}\label{app:a}
+\section{Additional equations}\label{app:sec}
+\begin{equation}\label{app:eq}
+    \nabla\cdot\mathbf{u}=0
+\end{equation}
+\Cref{app:a,app:sec,app:eq}.
+
+\backmatter
+\ifcsname mokiprintbibliography\endcsname
+    \mokiprintbibliography
+\fi
+\ifcsname mokiprintindex\endcsname
+    \mokiprintindex
+\fi
+\end{document}

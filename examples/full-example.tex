@@ -1,0 +1,232 @@
+% Copyright (C) 2026 Moki
+% SPDX-License-Identifier: LPPL-1.3c
+% This work is distributed under the LaTeX Project Public License,
+% version 1.3c. See LICENSE and manifest.txt in the project root.
+% Maintenance status: maintained. Current Maintainer: Moki.
+%
+% Compile from the project root with XeLaTeX and Biber.
+% In Overleaf, select examples/full-example.tex as the main document.
+% The reference database is the existing references.bib in the project root.
+% All options below are public MokiHolograph interfaces.
+
+\documentclass[
+    a4paper,12pt,oneside,
+    lang=en,
+    font=times,
+    mathfont=stix,
+    layout=compact,
+    chapterstyle=geometric,
+    coverstyle=prism,
+    footerstyle=center,
+    chapteropen=any,
+    frontnumbering=Roman,
+    bibstyle=numeric-comp-super,
+    bibformat=standard,
+    index=true,
+    glossary=true,
+    acronyms=true,
+    nomenclature=true
+]{MokiHolograph}
+
+% Book information and PDF metadata.
+\mokibooksetup{
+    title={Numerical Methods},
+    subtitle={A MokiHolograph Demonstration},
+    author={Moki},
+    version={Version 0.1},
+    date={\today},
+    subject={Scientific writing and numerical methods},
+    keywords={LaTeX, numerical methods, MokiHolograph}
+}
+
+% Register a custom theme, then select it in the preamble.
+\mokidefinetheme{holograph}{514782}
+\mokisetup{
+    theme=holograph,
+    linespread=1.15,
+    linkstyle=colored
+}
+
+% Needed for the original vector figure below.
+\usepackage{tikz}
+
+% Create localized mathematical environments.
+\mokinewtheorem[style=definition,numbering=chapter]
+    {assumption}{\mokitranslate{assumption}}
+\mokinewtheorem[style=example,numbering=chapter]
+    {scheme}{\mokitranslate{scheme}}
+
+% Bibliographic database.
+\addbibresource{references.bib}
+
+% Glossary entries and acronyms.
+\newglossaryentry{residual}{
+    name={residual},
+    description={A measure of the discrepancy in a discrete equation}
+}
+\newacronym{cfd}{CFD}{Computational Fluid Dynamics}
+\newacronym{fvm}{FVM}{Finite Volume Method}
+
+% Symbols: unique key, mathematical symbol, description.
+\mokinewsymbol{rho}{\rho}{Density, $\mathrm{kg/m^3}$}
+\mokinewsymbol{u}{\mathbf{u}}{Velocity vector, $\mathrm{m/s}$}
+\mokinewsymbol{dt}{\Delta t}{Time step, $\mathrm{s}$}
+
+\begin{document}
+
+\maketitle
+\frontmatter
+\tableofcontents
+\mokiprintacronyms
+\mokiprintnomenclature
+
+\mainmatter
+
+\chapter{Fundamentals of scientific computing}
+
+Many problems in engineering are expressed through governing equations.
+Numerical methods turn these equations into discrete systems which can be
+solved on a computer. In particular, \gls{cfd} often employs the \gls{fvm}
+for discretization of conservation laws.
+\index{computational fluid dynamics}
+\index{finite volume method}
+
+\section{Conservation of mass}
+
+\begin{assumption}\label{ass:constant-density}
+Consider a fluid whose density is spatially and temporally constant.
+\end{assumption}
+
+For an incompressible flow with constant density, the continuity equation is
+\begin{equation}\label{eq:continuity}
+    \nabla\cdot\mathbf{u}=0.
+\end{equation}
+
+\begin{definition}\label{def:divergence-free}
+A differentiable vector field is divergence-free if its divergence vanishes
+at every point of its domain.
+\end{definition}
+
+\begin{lemma}\label{lem:constant}
+Every spatially constant vector field is divergence-free.
+\end{lemma}
+
+\begin{proof}
+Each component of a constant vector field has zero spatial derivatives.
+Consequently, the sum of its corresponding partial derivatives vanishes.
+\end{proof}
+
+\Cref{lem:constant} uses the condition in \cref{def:divergence-free}. In the
+case of \cref{ass:constant-density}, this is compatible with
+\cref{eq:continuity}.
+
+\section{Spatial discretization}
+
+The \gls{fvm} subdivides a computational domain into control volumes.
+\Cref{fig:control-volume} illustrates a simple two-dimensional mesh.
+The highlighted cell is denoted by $P$; its immediate west and east
+neighbors are denoted by $W$ and $E$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.45cm,y=1.15cm]
+        \fill[mokiaccent!15] (1,1) rectangle (2,2);
+        \draw[mokiline,step=1] (0,0) grid (4,3);
+        \draw[thick,mokiaccent] (1,1) rectangle (2,2);
+        \foreach \x/\name in {0.5/W,1.5/P,2.5/E}{
+            \fill[mokidark] (\x,1.5) circle[radius=1.5pt];
+            \node[above,mokidark] at (\x,1.5) {$\name$};
+        }
+        \draw[->,thick,mokidark] (0,0) -- (0.85,0)
+            node[below] {$x$};
+        \draw[->,thick,mokidark] (0,0) -- (0,0.85)
+            node[left] {$y$};
+    \end{tikzpicture}
+    \caption{A structured grid with a highlighted control volume.}
+    \label{fig:control-volume}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Illustrative mesh resolutions on a rectangular domain.}
+    \label{tab:mesh}
+    \begin{tabular}{lrr}
+        \hline
+        Mesh & Cells in $x$ & Cells in $y$ \\
+        \hline
+        Coarse & 20 & 10 \\
+        Medium & 40 & 20 \\
+        Fine   & 80 & 40 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+A mesh-refinement study could use the resolutions listed in
+\cref{tab:mesh}; the \gls{residual} can provide one measure of convergence.
+\accenttext{A small residual is not, by itself, a guarantee of spatial accuracy.}
+
+\chapter{Time integration}
+
+\section{The forward Euler method}
+
+Consider the scalar initial-value problem
+\begin{equation}\label{eq:model}
+    \frac{\mathrm{d}u}{\mathrm{d}t}=-\lambda u,
+    \qquad u(0)=u_0,\qquad \lambda>0.
+\end{equation}
+
+\begin{scheme}\label{sch:euler}
+The forward Euler update for \cref{eq:model} is
+\begin{equation}\label{eq:euler}
+    u^{n+1}=u^n-\lambda\Delta t\,u^n
+           =(1-\lambda\Delta t)u^n.
+\end{equation}
+\end{scheme}
+\index{time integration!forward Euler}
+
+\begin{example}
+Let $u_0=1$, $\lambda=2$, and $\Delta t=0.1$. The first two updates yield
+\[
+    u^1=0.8,\qquad u^2=0.64.
+\]
+\end{example}
+
+\begin{theorem}\label{thm:stability}
+The forward Euler iteration for \cref{eq:model} remains bounded for every
+finite initial value if $0\leqslant\lambda\Delta t\leqslant2$.
+\end{theorem}
+
+\begin{proof}
+From \cref{eq:euler}, one obtains
+$u^n=(1-\lambda\Delta t)^n u^0$. Boundedness for every finite initial value
+is equivalent to $|1-\lambda\Delta t|\leqslant1$.
+\end{proof}
+
+\begin{remark}
+At the endpoint $\lambda\Delta t=2$, the numerical solution is bounded but
+oscillatory and does not decay to zero for nonzero initial values.
+\end{remark}
+
+\begin{exercise}
+For $\lambda=5$, determine the maximum time step that satisfies the
+boundedness condition in \cref{thm:stability}.
+\end{exercise}
+
+\section{Further reading}
+
+For a broader introduction to numerical optimization and structural topology
+optimization, see \cite{nocedal2006,bendsoe1988}. These references also
+illustrate the bracketed superscript citation interface.
+
+\appendix
+\chapter{Additional notation}\label{app:notation}
+
+A superscript $n$ denotes the time level in \cref{eq:euler}. The symbol
+$\Delta t$ denotes the time interval between consecutive time levels.
+
+\backmatter
+\mokiprintbibliography
+\mokiprintglossary
+\mokiprintindex
+
+\end{document}
